@@ -203,7 +203,7 @@ export default function Hero({ slides }: { slides: HeroSlide[] }) {
                 <div className="pointer-events-none absolute inset-0 overflow-hidden [container-type:size]" aria-hidden>
                   <iframe
                     key={backgroundId}
-                    src={`https://www.youtube-nocookie.com/embed/${backgroundId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${backgroundId}&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&fs=0&enablejsapi=1`}
+                    src={`https://www.youtube.com/embed/${backgroundId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${backgroundId}&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&fs=0&enablejsapi=1`}
                     title=""
                     tabIndex={-1}
                     allow="autoplay; encrypted-media"
@@ -213,7 +213,7 @@ export default function Hero({ slides }: { slides: HeroSlide[] }) {
                     onLoad={(event) =>
                       event.currentTarget.contentWindow?.postMessage(
                         JSON.stringify({ event: "listening", id: backgroundId, channel: "widget" }),
-                        "https://www.youtube-nocookie.com"
+                        "https://www.youtube.com"
                       )
                     }
                     className={cn(
@@ -297,7 +297,7 @@ export default function Hero({ slides }: { slides: HeroSlide[] }) {
           <div className="absolute inset-0 z-20 flex items-center justify-center bg-black">
             <iframe
               key={activeTrailer}
-              // youtube.com, not nocookie: loaded on the viewer's click, and signed-in
+              // youtube.com, not nocookie: signed-in
               // cookies make YouTube's "confirm you're not a bot" wall far rarer.
               src={`https://www.youtube.com/embed/${activeTrailer}?autoplay=1&rel=0&playsinline=1`}
               title={`Trailer ${slides[index]?.title ?? ""}`}
