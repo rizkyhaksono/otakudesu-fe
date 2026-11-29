@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Clapperboard, Pause, Play, X } from "lucide-react";
+import { Clapperboard, ExternalLink, Pause, Play, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/client";
 
@@ -297,7 +297,9 @@ export default function Hero({ slides }: { slides: HeroSlide[] }) {
           <div className="absolute inset-0 z-20 flex items-center justify-center bg-black">
             <iframe
               key={activeTrailer}
-              src={`https://www.youtube-nocookie.com/embed/${activeTrailer}?autoplay=1&rel=0&playsinline=1`}
+              // youtube.com, not nocookie: loaded on the viewer's click, and signed-in
+              // cookies make YouTube's "confirm you're not a bot" wall far rarer.
+              src={`https://www.youtube.com/embed/${activeTrailer}?autoplay=1&rel=0&playsinline=1`}
               title={`Trailer ${slides[index]?.title ?? ""}`}
               allow="autoplay; encrypted-media; picture-in-picture"
               // YouTube refuses to play embeds that arrive without a Referer (error 153).
@@ -306,6 +308,16 @@ export default function Hero({ slides }: { slides: HeroSlide[] }) {
               // Full stage height at 16:9; on narrow screens the width caps and YouTube letterboxes.
               className="aspect-video h-full max-w-full border-0"
             />
+            {/* Way out when YouTube shows its bot check inside the embed. */}
+            <a
+              href={`https://www.youtube.com/watch?v=${activeTrailer}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="press absolute top-3 right-16 inline-flex min-h-11 items-center gap-2 bg-background/80 px-4 text-sm font-semibold hover:bg-background"
+            >
+              <ExternalLink className="size-4" aria-hidden />
+              {t.common.openOnYoutube}
+            </a>
             <button
               ref={closeButton}
               type="button"
