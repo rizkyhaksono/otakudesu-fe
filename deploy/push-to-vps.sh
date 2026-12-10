@@ -40,6 +40,7 @@ echo "==> Building frontend (${PLATFORM}, API_BASE_URL=$API_BUILD_URL)..."
 docker build --platform "${PLATFORM}" \
   --build-arg "API_BASE_URL=${API_BUILD_URL}" \
   --build-arg "NEXT_PUBLIC_SITE_URL=${SITE_URL}" \
+  --build-arg "NEXT_PUBLIC_UMAMI_WEBSITE_ID=${NEXT_PUBLIC_UMAMI_WEBSITE_ID:-}" \
   -t "${FE_TAG}" \
   "${ROOT}/otakudesu-fe"
 

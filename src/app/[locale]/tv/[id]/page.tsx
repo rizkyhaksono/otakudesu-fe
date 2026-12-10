@@ -1,4 +1,5 @@
 import Image from "next/image";
+import PromoStrip from "@/components/promo/promo-strip";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -97,6 +98,7 @@ export default async function TvChannelPage({ params }: Props) {
       <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
         <div className="min-w-0">
           <HlsPlayer streams={channel.streams} apiBase={publicApiBaseUrl()} channelName={channel.name} />
+          <PromoStrip params={params} slot="tv" />
 
           {facts.length ? (
             <dl className="grid-hairline mt-6 grid-cols-2 sm:grid-cols-4">

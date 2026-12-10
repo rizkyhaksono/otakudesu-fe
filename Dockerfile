@@ -15,8 +15,11 @@ ARG API_BASE_URL=http://localhost:3000
 ARG NEXT_PUBLIC_SITE_URL=https://otakudesu.natee.my.id
 # Movies are off on the public build; pass `true` when self-hosting.
 ARG NEXT_PUBLIC_ENABLE_MOVIE=false
+# Self-hosted Umami; the tracker loads only when the website id is set.
+ARG NEXT_PUBLIC_UMAMI_WEBSITE_ID=
 ENV API_BASE_URL=$API_BASE_URL NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
-    NEXT_PUBLIC_ENABLE_MOVIE=$NEXT_PUBLIC_ENABLE_MOVIE
+    NEXT_PUBLIC_ENABLE_MOVIE=$NEXT_PUBLIC_ENABLE_MOVIE \
+    NEXT_PUBLIC_UMAMI_WEBSITE_ID=$NEXT_PUBLIC_UMAMI_WEBSITE_ID
 RUN bun run build
 
 FROM node:24-alpine AS runner

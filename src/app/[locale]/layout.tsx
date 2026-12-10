@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import "../globals.css";
 import { cn } from "@/lib/utils";
 import { DEFAULT_LOCALE, DICTIONARIES, isLocale, LOCALES } from "@/lib/i18n/dictionaries";
@@ -9,6 +10,8 @@ import SiteHeader from "@/components/layout/site-header";
 import SiteFooter from "@/components/layout/site-footer";
 import JsonLd from "@/components/seo/json-ld";
 import { SITE, absoluteUrl, localeAlternates } from "@/lib/site";
+
+const UMAMI_ID = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
 
 /*
  * Fonts are self-hosted rather than pulled through `next/font/google`.
@@ -169,6 +172,14 @@ export default async function RootLayout({
             </div>
           </SupportOnboarding>
         </Providers>
+        {UMAMI_ID ? (
+          <Script
+            src="https://umami.natee.my.id/script.js"
+            data-website-id={UMAMI_ID}
+            data-domains="otakudesu.natee.my.id"
+            strategy="afterInteractive"
+          />
+        ) : null}
       </body>
     </html>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PromoStrip from "@/components/promo/promo-strip";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChevronLeft, ChevronRight, List } from "lucide-react";
@@ -131,6 +132,7 @@ export default async function EpisodePage({ params }: Props) {
             mirrors={mirrors}
             muse={muse}
           />
+          <PromoStrip params={params} slot="anime" />
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Button asChild variant="outline" size="sm" disabled={!previous} className="gap-1">

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { preconnect } from "react-dom";
 import { Clapperboard, ExternalLink, Pause, Play, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/client";
@@ -54,12 +55,16 @@ export default function Hero({ slides }: { slides: HeroSlide[] }) {
   const backgroundId =
     videoAllowed && !videoStopped && !trailerOpen ? (slides[index]?.trailerId ?? null) : null;
 
+  // Warm up DNS/TLS for the background trailer while the page still loads.
+  preconnect("https://www.youtube.com");
+  preconnect("https://i.ytimg.com");
+
   useEffect(() => {
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || connection?.saveData) return;
 
     // Wait for the page itself to finish before pulling in YouTube.
-    const start = () => window.setTimeout(() => setVideoAllowed(true), 1000);
+    const start = () => window.setTimeout(() => setVideoAllowed(true), 300);
     if (document.readyState === "complete") {
       const id = start();
       return () => window.clearTimeout(id);
@@ -93,7 +98,7 @@ export default function Hero({ slides }: { slides: HeroSlide[] }) {
       if (typeof state !== "number" || state === last) return;
       last = state;
       window.clearTimeout(reveal);
-      if (state === 1) reveal = window.setTimeout(() => setVideoReady(backgroundId), 3000);
+      if (state === 1) reveal = window.setTimeout(() => setVideoReady(backgroundId), 1500);
       else setVideoReady(null);
     };
     window.addEventListener("message", onMessage);
@@ -217,7 +222,7 @@ export default function Hero({ slides }: { slides: HeroSlide[] }) {
                       )
                     }
                     className={cn(
-                      "absolute top-1/2 left-1/2 h-[max(100cqh,56.25cqw)] w-[max(100cqw,177.78cqh)] -translate-x-1/2 -translate-y-1/2 border-0 transition-opacity duration-1000",
+                      "absolute top-1/2 left-1/2 h-[max(100cqh,56.25cqw)] w-[max(100cqw,177.78cqh)] -translate-x-1/2 -translate-y-1/2 border-0 transition-opacity duration-500",
                       videoReady === backgroundId ? "opacity-60" : "opacity-0"
                     )}
                   />

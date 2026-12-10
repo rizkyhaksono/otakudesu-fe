@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PromoStrip from "@/components/promo/promo-strip";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ExternalLink, Radio } from "lucide-react";
@@ -92,6 +93,7 @@ export default async function RadioStationPage({ params }: Props) {
             apiBase={publicApiBaseUrl()}
             stationName={station.name}
           />
+          <PromoStrip params={params} slot="radio" />
 
           {facts.length ? (
             <dl className="grid-hairline mt-6 grid-cols-2 sm:grid-cols-4">

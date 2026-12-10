@@ -45,6 +45,7 @@ const id = {
     theme: "Ganti tema",
     language: "Bahasa",
   },
+  promo: { label: "Iklan", intro: "Ini produk saya, silakan dicoba:" },
   common: {
     seeAll: "Lihat semua",
     playTrailer: "Putar trailer",
@@ -447,6 +448,7 @@ const en: Dictionary = {
     theme: "Toggle theme",
     language: "Language",
   },
+  promo: { label: "Ad", intro: "These are my own products, give them a try:" },
   common: {
     seeAll: "See all",
     playTrailer: "Play trailer",
@@ -840,6 +842,7 @@ const ja: Dictionary = {
     theme: "テーマ切替",
     language: "言語",
   },
+  promo: { label: "広告", intro: "私が作ったサービスです。ぜひお試しください:" },
   common: {
     seeAll: "すべて見る",
     playTrailer: "予告編を再生",

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import PromoStrip from "@/components/promo/promo-strip";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { metaDescription } from "@/lib/seo";
@@ -128,6 +129,7 @@ export default async function SeriesDetailPage({ params, searchParams }: Props) 
             sources={sources?.sources ?? []}
             title={`${series.title} S${season}E${episode}`}
           />
+          <PromoStrip params={params} slot="movie-tv" />
 
           <p className="text-muted-foreground mt-3 font-mono text-xs uppercase">
             Musim {season} · Episode {episode}

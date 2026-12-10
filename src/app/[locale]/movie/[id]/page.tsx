@@ -1,4 +1,5 @@
 import Image from "next/image";
+import PromoStrip from "@/components/promo/promo-strip";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { metaDescription } from "@/lib/seo";
@@ -104,6 +105,7 @@ export default async function MovieDetailPage({ params }: Props) {
       <div className="grid gap-6 lg:grid-cols-[1fr_260px]">
         <div className="min-w-0">
           <EmbedPlayer sources={sources?.sources ?? []} title={movie.title ?? ""} />
+          <PromoStrip params={params} slot="movie" />
 
           <div className="mt-6">
             <MovieFacts detail={movie} />
