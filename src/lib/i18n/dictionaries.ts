@@ -72,10 +72,10 @@ const id = {
     episodesShort: "eps",
   },
   support: {
-    eyebrow: "Gratis · Tanpa iklan · Open source",
+    eyebrow: "Gratis · Open source",
     title: "Dukung Natee",
     body:
-      "Natee gratis dan open source, tanpa iklan. Kalau situs ini membantu, traktir seikhlasnya lewat Saweria — itu yang menutup biaya server dan menjaga semuanya tetap jalan.",
+      "Natee gratis dan open source. Kalau situs ini membantu, traktir seikhlasnya lewat Saweria — itu yang menutup biaya server dan menjaga semuanya tetap jalan.",
     banner: "Dukung Natee lewat Saweria — bantu biaya server",
     star: "Beri bintang",
     fork: "Fork repo",
@@ -83,7 +83,7 @@ const id = {
     docked: "Dukung proyek ini",
     cardTitle: "Dukung proyek ini",
     cardBody:
-      "Natee gratis dan open source, tanpa iklan. Kalau situs ini membantu, traktir seikhlasnya lewat Saweria — itu yang menutup biaya server dan menjaga semuanya tetap jalan.",
+      "Natee gratis dan open source. Kalau situs ini membantu, traktir seikhlasnya lewat Saweria — itu yang menutup biaya server dan menjaga semuanya tetap jalan.",
     donate: "Traktir via Saweria",
   },
   tour: {
@@ -312,7 +312,7 @@ const id = {
     },
     news: {
       title: "Berita Anime",
-      description: "Dibaca langsung di sini, sumbernya Anime News Network.",
+      description: "Kabar terbaru dunia anime, dibaca langsung di sini.",
       emptyTitle: "Berita belum tersedia",
       emptyBody: "Sumber berita sedang tidak bisa dihubungi. Coba lagi nanti.",
       backHome: "Kembali ke beranda",
@@ -356,14 +356,9 @@ const id = {
       body: "Frontend berjalan, tapi backend-nya belum hidup. Jalankan servis API lebih dulu, lalu muat ulang halaman ini.",
       hint: "Default: http://localhost:3000 · atur lewat API_BASE_URL",
     },
-    shinigami: {
-      title: "Shinigami",
-      live: "Domain aktif",
-      body: "Shinigami sering ganti domain. Tautan ini diambil langsung dari portal resmi mereka, jadi selalu yang terbaru.",
-    },
     music: {
       title: "Musik Anime",
-      description: "Opening dan ending dari berbagai anime, diputar langsung — datanya dari AnimeThemes.moe.",
+      description: "Opening dan ending dari berbagai anime, diputar langsung di sini.",
       seek: "Posisi lagu",
       previous: "Lagu sebelumnya",
       next: "Lagu berikutnya",
@@ -372,12 +367,11 @@ const id = {
       opening: "Opening",
       ending: "Ending",
       themeSongs: "Lagu tema",
-      poweredBy: "Audio dari AnimeThemes.moe.",
     },
     identify: {
       title: "Cari Anime dari Screenshot",
       description:
-        "Tempel URL gambar atau unggah screenshot — kami cari tahu anime, episode dan waktunya lewat trace.moe.",
+        "Tempel URL gambar atau unggah screenshot — kami cari tahu anime, episode dan waktunya.",
       urlLabel: "Tempel URL gambar",
       urlPlaceholder: "https://…",
       or: "atau",
@@ -390,7 +384,6 @@ const id = {
       episode: "Episode",
       timestamp: "Sekitar menit",
       openOnAniList: "Buka di AniList",
-      poweredBy: "Ditenagai oleh trace.moe, proyek open-source WhatAnime.",
       errorTitle: "Pencarian gagal",
       errorBody: "Gambar tidak bisa diambil atau diproses. Coba gambar lain.",
       quoteSource: "Kutipan dari AnimeChan",
@@ -475,10 +468,10 @@ const en: Dictionary = {
     episodesShort: "eps",
   },
   support: {
-    eyebrow: "Free · Ad-free · Open source",
+    eyebrow: "Free · Open source",
     title: "Support Natee",
     body:
-      "Natee is free, open source and ad-free. If it helps you, a small tip on Saweria covers the server bill and keeps it all running.",
+      "Natee is free and open source. If it helps you, a small tip on Saweria covers the server bill and keeps it all running.",
     banner: "Support Natee on Saweria — help cover server costs",
     star: "Star the repo",
     fork: "Fork it",
@@ -486,7 +479,7 @@ const en: Dictionary = {
     docked: "Support this project",
     cardTitle: "Support this project",
     cardBody:
-      "Natee is free, open source and ad-free. If it helps you, a small tip on Saweria covers the server bill and keeps it all running.",
+      "Natee is free and open source. If it helps you, a small tip on Saweria covers the server bill and keeps it all running.",
     donate: "Tip via Saweria",
   },
   tour: {
@@ -713,7 +706,7 @@ const en: Dictionary = {
     },
     news: {
       title: "Anime News",
-      description: "Read it here; the reporting is Anime News Network's.",
+      description: "The latest anime news, read right here.",
       emptyTitle: "No news yet",
       emptyBody: "The news source cannot be reached. Try again later.",
       backHome: "Back to home",
@@ -757,14 +750,9 @@ const en: Dictionary = {
       body: "The frontend is running but the backend is not. Start the API service, then reload this page.",
       hint: "Default: http://localhost:3000 · set it with API_BASE_URL",
     },
-    shinigami: {
-      title: "Shinigami",
-      live: "Live domain",
-      body: "Shinigami rotates its domain often. This link is read straight from their own official portal, so it is always the current one.",
-    },
     music: {
       title: "Anime Music",
-      description: "Openings and endings from across anime, playable right here — data from AnimeThemes.moe.",
+      description: "Openings and endings from across anime, playable right here.",
       seek: "Seek",
       previous: "Previous track",
       next: "Next track",
@@ -773,12 +761,11 @@ const en: Dictionary = {
       opening: "Opening",
       ending: "Ending",
       themeSongs: "Theme songs",
-      poweredBy: "Audio from AnimeThemes.moe.",
     },
     identify: {
       title: "Find Anime From a Screenshot",
       description:
-        "Paste an image URL or upload a screenshot — we look up the anime, episode and timestamp via trace.moe.",
+        "Paste an image URL or upload a screenshot — we look up the anime, episode and timestamp.",
       urlLabel: "Paste an image URL",
       urlPlaceholder: "https://…",
       or: "or",
@@ -791,7 +778,6 @@ const en: Dictionary = {
       episode: "Episode",
       timestamp: "Around minute",
       openOnAniList: "Open on AniList",
-      poweredBy: "Powered by trace.moe, the open-source WhatAnime project.",
       errorTitle: "Search failed",
       errorBody: "The image could not be fetched or processed. Try another one.",
       quoteSource: "Quote from AnimeChan",
@@ -869,10 +855,10 @@ const ja: Dictionary = {
     episodesShort: "話",
   },
   support: {
-    eyebrow: "無料 · 広告なし · オープンソース",
+    eyebrow: "無料 · オープンソース",
     title: "Natee を支援",
     body:
-      "Natee は無料・オープンソース・広告なしで運営しています。役に立ったら Saweria から少額の支援をいただけると、サーバー代をまかなえます。",
+      "Natee は無料・オープンソースで運営しています。役に立ったら Saweria から少額の支援をいただけると、サーバー代をまかなえます。",
     banner: "Saweria で Natee を支援 — サーバー代のご協力を",
     star: "スターを付ける",
     fork: "フォークする",
@@ -880,7 +866,7 @@ const ja: Dictionary = {
     docked: "プロジェクトを支援",
     cardTitle: "このプロジェクトを支援",
     cardBody:
-      "Natee は無料・オープンソース・広告なしで運営しています。役に立ったら Saweria から少額の支援をいただけると、サーバー代をまかなえます。",
+      "Natee は無料・オープンソースで運営しています。役に立ったら Saweria から少額の支援をいただけると、サーバー代をまかなえます。",
     donate: "Saweria で支援",
   },
   tour: {
@@ -1107,7 +1093,7 @@ const ja: Dictionary = {
     },
     news: {
       title: "アニメニュース",
-      description: "ここで読めます。取材・執筆は Anime News Network。",
+      description: "最新のアニメニュースをここで読めます。",
       emptyTitle: "ニュースがありません",
       emptyBody: "ニュース配信元に接続できません。しばらくしてからお試しください。",
       backHome: "ホームに戻る",
@@ -1151,14 +1137,9 @@ const ja: Dictionary = {
       body: "フロントエンドは動作していますが、バックエンドが起動していません。API サービスを起動してからページを再読み込みしてください。",
       hint: "既定: http://localhost:3000 · API_BASE_URL で変更できます",
     },
-    shinigami: {
-      title: "Shinigami",
-      live: "現在のドメイン",
-      body: "Shinigami はドメインを頻繁に変更します。このリンクは公式ポータルから直接取得しているため、常に最新です。",
-    },
     music: {
       title: "アニメ音楽",
-      description: "様々なアニメのOP・EDをここで再生できます — データは AnimeThemes.moe より。",
+      description: "様々なアニメのOP・EDをここで再生できます。",
       seek: "再生位置",
       previous: "前の曲",
       next: "次の曲",
@@ -1167,12 +1148,11 @@ const ja: Dictionary = {
       opening: "オープニング",
       ending: "エンディング",
       themeSongs: "主題歌",
-      poweredBy: "音源は AnimeThemes.moe より。",
     },
     identify: {
       title: "スクリーンショットからアニメを検索",
       description:
-        "画像のURLを貼り付けるか、スクリーンショットをアップロードしてください。trace.moe でアニメ・話数・時間を検索します。",
+        "画像のURLを貼り付けるか、スクリーンショットをアップロードしてください。アニメ・話数・時間を検索します。",
       urlLabel: "画像URLを貼り付け",
       urlPlaceholder: "https://…",
       or: "または",
@@ -1185,7 +1165,6 @@ const ja: Dictionary = {
       episode: "話数",
       timestamp: "およその時間",
       openOnAniList: "AniList で開く",
-      poweredBy: "trace.moe（オープンソースの WhatAnime プロジェクト）を利用しています。",
       errorTitle: "検索に失敗しました",
       errorBody: "画像を取得または処理できませんでした。別の画像でお試しください。",
       quoteSource: "AnimeChan からの引用",

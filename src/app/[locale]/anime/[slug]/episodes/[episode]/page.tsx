@@ -7,7 +7,7 @@ import { getAnime, getEpisode, getEpisodeMirror, getMuseFallback } from "@/servi
 import PageShell from "@/components/media/page-shell";
 import { dictionaryFor } from "@/lib/i18n/server";
 import DownloadTable from "@/components/media/download-table";
-import EpisodePlayer from "@/components/anime/episode-player";
+import EpisodePlayer, { type PlayerSource } from "@/components/anime/episode-player";
 import EpisodePicker from "@/components/anime/episode-picker";
 import RecordView from "@/components/history/record-view";
 import JsonLd from "@/components/seo/json-ld";
@@ -73,12 +73,20 @@ export default async function EpisodePage({ params }: Props) {
   // Official fallback, resolved in parallel with everything else.
   const muse = await getMuseFallback(anime.title ?? slug);
 
-  let initialSrc: string | null = data.stream_url ?? null;
-  if (!initialSrc) {
+  // Prefer a direct file (our own player); fall back to an iframe that allows
+  // embedding. The raw `stream_url` page usually refuses iframes on our site.
+  let initialSource: PlayerSource | null = data.stream_video
+    ? { kind: "video", ...data.stream_video }
+    : null;
+  if (!initialSource) {
     for (const candidate of mirrors.slice(0, 4)) {
-      const resolved = await getEpisodeMirror(candidate.content);
+      const resolved = await getEpisodeMirror(candidate.content).catch(() => null);
+      if (resolved?.video) {
+        initialSource = { kind: "video", ...resolved.video };
+        break;
+      }
       if (resolved?.url && resolved.embeddable) {
-        initialSrc = resolved.url;
+        initialSource = { kind: "iframe", url: resolved.url };
         break;
       }
     }
@@ -128,7 +136,8 @@ export default async function EpisodePage({ params }: Props) {
         <div className="min-w-0">
           <EpisodePlayer
             title={data.episode || "Pemutar"}
-            initialSrc={initialSrc}
+            initialSource={initialSource}
+            storageKey={`${slug}/${number}`}
             mirrors={mirrors}
             muse={muse}
           />

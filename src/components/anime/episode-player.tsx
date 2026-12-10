@@ -1,42 +1,67 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ExternalLink, Loader2, MonitorPlay } from "lucide-react";
 import type { EpisodeMirror } from "@/types/api";
 import type { MuseMatch } from "@/services/anime";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import VideoPlayer, { type VideoSource } from "@/components/anime/video-player";
 
 type Status = "idle" | "loading" | "ready" | "error";
-type Resolved = { url: string; embeddable: boolean };
+type Resolved = { url: string; embeddable: boolean; video: VideoSource | null };
+export type PlayerSource = ({ kind: "video" } & VideoSource) | { kind: "iframe"; url: string };
+
+// Per-page-load cache of resolved mirror tokens (each costs an upstream call).
+const resolvedCache: Record<string, Resolved> = {};
+
+async function resolve(mirror: EpisodeMirror): Promise<Resolved | null> {
+  const cached = resolvedCache[mirror.content];
+  if (cached) return cached;
+  try {
+    const response = await fetch(`/api/mirror?content=${encodeURIComponent(mirror.content)}`, {
+      cache: "force-cache",
+    });
+    const body = (await response.json()) as { data?: Partial<Resolved> };
+    if (!body.data?.url) return null;
+    const entry: Resolved = {
+      url: body.data.url,
+      embeddable: body.data.embeddable !== false,
+      video: body.data.video ?? null,
+    };
+    resolvedCache[mirror.content] = entry;
+    return entry;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Episode player with a server switcher.
  *
- * Otakudesu lists a dozen mirrors per episode but only embeds one on page load.
- * When that one is down or geo-blocked the episode looks broken, even though
- * working alternatives are right there — which is exactly what users hit.
+ * Direct video files (MP4/HLS pulled from the mirror page by the backend) play
+ * in our own `VideoPlayer`; the mirror's iframe is only used when it has no
+ * direct file and allows embedding. Iframe-only hosts that refuse embedding
+ * get an "open in a new tab" escape hatch instead of a blank frame.
  *
- * Mirrors resolve lazily: each costs an upstream round-trip, so only the server
- * actually selected is resolved, and results are cached per token.
- *
- * The *first* playable source is resolved on the server (see the page), so the
- * player is filled on first paint with no client round-trip and no
- * setState-on-mount.
+ * When a direct file fails to play, the next untried server is resolved
+ * automatically. Server names are shown as "Server N", never the host.
  */
 export default function EpisodePlayer({
   title,
-  initialSrc,
+  storageKey,
+  initialSource,
   mirrors,
   muse,
 }: {
   title: string;
-  initialSrc?: string | null;
+  /** Key for the resume position, e.g. `slug/episode`. */
+  storageKey: string;
+  initialSource?: PlayerSource | null;
   mirrors: EpisodeMirror[];
-  /** Official Muse Indonesia playlist, when one matches this series. */
+  /** Official licensed playlist, when one matches this series. */
   muse?: MuseMatch | null;
 }) {
-  // Group by quality so the switcher reads "480p: a, b, c" rather than a flat wall.
+  // Group by quality so the switcher reads "480p: Server 1, 2, 3".
   const groups = useMemo(() => {
     const byQuality = new Map<string, EpisodeMirror[]>();
     for (const mirror of mirrors) {
@@ -49,71 +74,89 @@ export default function EpisodePlayer({
   }, [mirrors]);
 
   const [selected, setSelected] = useState<string | null>(null);
-  const [src, setSrc] = useState<string | null>(initialSrc ?? null);
-  const [status, setStatus] = useState<Status>(initialSrc ? "ready" : "idle");
-  const [resolved, setResolved] = useState<Record<string, Resolved>>({});
+  const [source, setSource] = useState<PlayerSource | null>(initialSource ?? null);
+  const [status, setStatus] = useState<Status>(initialSource ? "ready" : "idle");
   const [blocked, setBlocked] = useState<string | null>(null);
+  const tried = useRef(new Set<string>());
 
-  const apply = (entry: Resolved) => {
-    // Some hosts publish `frame-ancestors` that exclude us; the browser will
-    // render nothing at all, so show an explicit escape hatch instead of a
-    // blank rectangle the user cannot diagnose.
-    if (!entry.embeddable) {
-      setSrc(null);
-      setBlocked(entry.url);
-      setStatus("ready");
-      return;
-    }
-    setBlocked(null);
-    setSrc(entry.url);
-    setStatus("ready");
-  };
+  const run = useRef(0);
 
-  const pick = useCallback(
-    async (mirror: EpisodeMirror) => {
-      setSelected(mirror.content);
+  /*
+   * Play `first`, and when it cannot play (resolve failed, host refuses
+   * embedding, or the file errors later) keep going through every untried
+   * server, best quality first. Only when all are exhausted does the user see
+   * an error or the "open in a new tab" fallback.
+   */
+  const play = useCallback(
+    async (first: EpisodeMirror | null) => {
+      const id = ++run.current;
+      const rest = mirrors
+        .filter((mirror) => mirror !== first && !tried.current.has(mirror.content))
+        .sort((a, b) => Number.parseInt(b.quality ?? "0", 10) - Number.parseInt(a.quality ?? "0", 10));
+      const queue = first ? [first, ...rest] : rest;
+
       setBlocked(null);
-
-      const cached = resolved[mirror.content];
-      if (cached) {
-        apply(cached);
-        return;
-      }
-
       setStatus("loading");
-      try {
-        const response = await fetch(
-          `/api/mirror?content=${encodeURIComponent(mirror.content)}`,
-          { cache: "force-cache" },
-        );
-        const body = (await response.json()) as {
-          data?: { url?: string; embeddable?: boolean };
-          error?: string;
-        };
-        const url = body.data?.url;
+      let lastBlocked: string | null = null;
 
-        if (!url) {
-          setStatus("error");
+      for (const mirror of queue) {
+        tried.current.add(mirror.content);
+        setSelected(mirror.content);
+        const entry = await resolve(mirror);
+        if (id !== run.current) return; // the user picked something else meanwhile
+        if (entry?.video) {
+          setSource({ kind: "video", ...entry.video });
+          setStatus("ready");
           return;
         }
-
-        const entry: Resolved = { url, embeddable: body.data?.embeddable !== false };
-        setResolved((previous) => ({ ...previous, [mirror.content]: entry }));
-        apply(entry);
-      } catch {
-        setStatus("error");
+        if (entry?.embeddable) {
+          setSource({ kind: "iframe", url: entry.url });
+          setStatus("ready");
+          return;
+        }
+        if (entry) lastBlocked ??= entry.url;
       }
+
+      setSource(null);
+      setBlocked(lastBlocked);
+      setStatus(lastBlocked ? "ready" : "error");
     },
-    [resolved],
+    [mirrors],
   );
+
+  // A manual pick retries that server even if it was tried before.
+  const pick = (mirror: EpisodeMirror) => {
+    tried.current.delete(mirror.content);
+    void play(mirror);
+  };
+
+  const onVideoError = useCallback(() => void play(null), [play]);
+
+  // The page found nothing playable among its first few servers: keep
+  // searching the rest in the browser instead of showing an empty frame.
+  useEffect(() => {
+    if (initialSource || !mirrors.length) return;
+    const id = window.setTimeout(() => void play(null), 0);
+    return () => window.clearTimeout(id);
+  }, [initialSource, mirrors.length, play]);
 
   return (
     <div>
       <div className="relative aspect-video w-full border bg-black">
-        {src ? (
+        {source?.kind === "video" ? (
+          <VideoPlayer
+            key={source.url}
+            source={source}
+            title={title}
+            storageKey={storageKey}
+            onError={onVideoError}
+          />
+        ) : null}
+
+        {source?.kind === "iframe" ? (
           <iframe
-            key={src}
-            src={src}
+            key={source.url}
+            src={source.url}
             title={title}
             className="absolute inset-0 size-full"
             allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
@@ -133,18 +176,17 @@ export default function EpisodePlayer({
         {status === "error" ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/80 p-6 text-center">
             <AlertTriangle className="size-6 text-white" aria-hidden />
-            <p className="text-sm text-white">Server ini gagal dimuat.</p>
-            <p className="text-xs text-white/70">Pilih server lain di bawah.</p>
+            <p className="text-sm text-white">Semua server gagal dimuat.</p>
+            <p className="text-xs text-white/70">Coba lagi nanti, atau pilih server di bawah.</p>
           </div>
         ) : null}
 
         {blocked ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
-            <ExternalLink className="text-muted-foreground size-6" aria-hidden />
-            <p className="text-sm">Server ini tidak mengizinkan pemutaran tertanam.</p>
-            <p className="text-muted-foreground max-w-sm text-xs">
-              Penyedianya membatasi pemutar hanya untuk situs aslinya. Buka di tab baru, atau pilih
-              server lain di bawah.
+            <ExternalLink className="size-6 text-white/70" aria-hidden />
+            <p className="text-sm text-white">Tidak ada server yang bisa diputar di sini.</p>
+            <p className="max-w-sm text-xs text-white/70">
+              Buka di tab baru, atau pilih server lain di bawah.
             </p>
             <a
               href={blocked}
@@ -158,9 +200,9 @@ export default function EpisodePlayer({
           </div>
         ) : null}
 
-        {status === "idle" && !src && !blocked ? (
-          <div className="text-muted-foreground absolute inset-0 flex items-center justify-center text-sm">
-            Tidak ada server tersedia untuk episode ini.
+        {status === "idle" && !source && !blocked ? (
+          <div className="absolute inset-0 flex items-center justify-center text-sm text-white/70">
+            Pilih server di bawah untuk mulai menonton.
           </div>
         ) : null}
       </div>
@@ -174,19 +216,19 @@ export default function EpisodePlayer({
           <div className="flex flex-wrap items-center gap-2 p-2">
             <Button
               size="sm"
-              variant={src === muse.url ? "default" : "outline"}
+              variant={source?.kind === "iframe" && source.url === muse.url ? "default" : "outline"}
               className="press h-7 font-mono text-xs"
               onClick={() => {
                 setSelected(null);
                 setBlocked(null);
-                setSrc(muse.url);
+                setSource({ kind: "iframe", url: muse.url });
                 setStatus("ready");
               }}
             >
-              Muse Indonesia
+              Playlist resmi
             </Button>
             <span className="text-muted-foreground text-xs">
-              Playlist resmi berlisensi — seluruh seri, bukan per-episode.
+              Berlisensi, berisi seluruh seri (bukan per episode).
             </span>
           </div>
         </div>
@@ -205,15 +247,15 @@ export default function EpisodePlayer({
                 <span className="text-muted-foreground w-12 shrink-0 font-mono text-xs tabular-nums">
                   {quality}
                 </span>
-                {list.map((mirror) => (
+                {list.map((mirror, index) => (
                   <Button
                     key={mirror.content}
                     size="sm"
                     variant={selected === mirror.content ? "default" : "outline"}
-                    onClick={() => void pick(mirror)}
-                    className={cn("press h-7 font-mono text-xs")}
+                    onClick={() => pick(mirror)}
+                    className="press h-7 font-mono text-xs"
                   >
-                    {mirror.provider}
+                    Server {index + 1}
                   </Button>
                 ))}
               </div>

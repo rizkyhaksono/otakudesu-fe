@@ -174,10 +174,6 @@ export default function SceneSearch() {
           )}
         </div>
       ) : null}
-
-      <p className="text-muted-foreground mt-8 font-mono text-[0.65rem] uppercase">
-        {t.pages.identify.poweredBy}
-      </p>
     </div>
   );
 }

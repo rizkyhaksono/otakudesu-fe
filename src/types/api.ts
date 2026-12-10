@@ -83,6 +83,8 @@ export type Episode = {
   has_previous_episode: boolean;
   previous_episode: EpisodeRef;
   stream_url?: string;
+  /** Direct MP4/HLS behind `stream_url`, playable in our own player. */
+  stream_video?: { url: string; type: "mp4" | "hls" } | null;
   /** Alternate servers; resolve each via /api/v1/anime/mirror. */
   mirrors?: EpisodeMirror[];
   download_urls: { mp4: DownloadGroup[]; mkv: DownloadGroup[] };

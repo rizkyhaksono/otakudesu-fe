@@ -38,7 +38,7 @@ export default function EmbedPlayer({
           // Remount on switch so the previous player stops playing.
           key={current.url}
           src={current.url}
-          title={`${title} — ${current.name}`}
+          title={title}
           className="absolute inset-0 size-full"
           allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
           allowFullScreen
@@ -60,7 +60,7 @@ export default function EmbedPlayer({
             onClick={() => setActive(index)}
             className={cn("h-8 font-mono text-xs", index === active && "font-semibold")}
           >
-            {index + 1}. {source.name}
+            Server {index + 1}
           </Button>
         ))}
       </div>

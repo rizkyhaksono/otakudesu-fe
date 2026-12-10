@@ -105,9 +105,6 @@ export default async function MusicPage({ params }: Props) {
       {playlist.length ? (
         <>
           <PlaylistPlayer tracks={playlist} />
-          <p className="text-muted-foreground mt-4 font-mono text-[0.65rem] uppercase">
-            {t.pages.music.poweredBy}
-          </p>
         </>
       ) : (
         <EmptyState title={t.pages.music.emptyTitle} description={t.pages.music.emptyBody} />
