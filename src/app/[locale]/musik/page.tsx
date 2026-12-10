@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { localeAlternates } from "@/lib/site";
 import { getDictionary } from "@/lib/i18n/server";
 import { getAnimeHome } from "@/services/anime";
-import { getAnimeThemes } from "@/services/themes";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { getAnimeThemesStrict } from "@/services/themes";
 import PageShell from "@/components/media/page-shell";
 import EmptyState from "@/components/media/empty-state";
 import PlaylistPlayer, { type MusicTrack } from "@/components/music/playlist-player";
@@ -73,7 +74,18 @@ export default async function MusicPage({ params }: Props) {
     .filter((title): title is string => Boolean(title))
     .slice(0, 16);
 
-  const themeSets = await Promise.all(seedTitles.map((title) => getAnimeThemes(title)));
+  const settled = await Promise.allSettled(seedTitles.map((title) => getAnimeThemesStrict(title)));
+  // Every lookup failed: the song database is down. Throwing keeps the last
+  // good page in the ISR cache instead of replacing it with an empty one.
+  // Not during `next build`: there is no older page yet, and a throw would fail the deploy.
+  if (
+    process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD &&
+    seedTitles.length &&
+    settled.every((result) => result.status === "rejected")
+  ) {
+    throw new Error("Anime theme lookups failed");
+  }
+  const themeSets = settled.map((result) => (result.status === "fulfilled" ? result.value : null));
 
   const bySlug = new Map(home.ongoing_anime.map((anime) => [anime.title, anime.slug]));
 

@@ -8,8 +8,10 @@ import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import type { SceneMatch, SceneSearchResult } from "@/types/api";
+import { kindOf, searchTraceMoe, TraceMoeError } from "@/lib/trace-moe";
 
 type Status = "idle" | "loading" | "done" | "error";
+type ErrorKind = TraceMoeError["kind"];
 
 function formatTimestamp(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
@@ -34,18 +36,50 @@ export default function SceneSearch() {
   const [url, setUrl] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const runSearch = async (run: () => Promise<Response>, previewSrc: string | null) => {
+  const [errorKind, setErrorKind] = useState<ErrorKind>("failed");
+
+  // Our own server route: the fallback when the direct call is blocked
+  // (adblock, network) or fails for a reason other than quota/input.
+  const viaServer = async (run: () => Promise<Response>) => {
+    const response = await run();
+    const payload = (await response.json()) as { data?: SceneSearchResult; error?: string };
+    if (!response.ok || !payload.data) throw new TraceMoeError(kindOf(response.status));
+    return payload.data;
+  };
+
+  const runSearch = async (
+    direct: () => Promise<SceneSearchResult>,
+    server: () => Promise<Response>,
+    previewSrc: string | null,
+  ) => {
     setStatus("loading");
     setResult(null);
     setPreview(previewSrc);
 
+    const attempt = async (): Promise<SceneSearchResult> => {
+      try {
+        return await direct();
+      } catch (error) {
+        const kind = error instanceof TraceMoeError ? error.kind : "failed";
+        if (kind === "invalid" || kind === "quota") throw error;
+        if (kind === "busy") {
+          // One search at a time per IP: wait a moment and try once more.
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+          try {
+            return await direct();
+          } catch {
+            // fall through to the server
+          }
+        }
+        return viaServer(server);
+      }
+    };
+
     try {
-      const response = await run();
-      const payload = (await response.json()) as { data?: SceneSearchResult; error?: string };
-      if (!response.ok || !payload.data) throw new Error(payload.error ?? "failed");
-      setResult(payload.data);
+      setResult(await attempt());
       setStatus("done");
-    } catch {
+    } catch (error) {
+      setErrorKind(error instanceof TraceMoeError ? error.kind : "failed");
       setStatus("error");
     }
   };
@@ -55,6 +89,7 @@ export default function SceneSearch() {
     const trimmed = url.trim();
     if (!trimmed) return;
     void runSearch(
+      () => searchTraceMoe({ url: trimmed }),
       () => fetch(`/api/identify?url=${encodeURIComponent(trimmed)}`, { signal: AbortSignal.timeout(30_000) }),
       trimmed,
     );
@@ -63,6 +98,7 @@ export default function SceneSearch() {
   const searchByFile = (file: File) => {
     if (!file.type.startsWith("image/")) return;
     void runSearch(
+      () => searchTraceMoe({ file }),
       () =>
         fetch("/api/identify", {
           method: "POST",
@@ -144,7 +180,15 @@ export default function SceneSearch() {
           <AlertTriangle className="text-destructive mt-0.5 size-4 shrink-0" aria-hidden />
           <div>
             <p className="font-semibold">{t.pages.identify.errorTitle}</p>
-            <p className="text-muted-foreground">{t.pages.identify.errorBody}</p>
+            <p className="text-muted-foreground">
+              {errorKind === "busy"
+                ? t.pages.identify.errorBusy
+                : errorKind === "quota"
+                  ? t.pages.identify.errorQuota
+                  : errorKind === "invalid"
+                    ? t.pages.identify.errorInvalid
+                    : t.pages.identify.errorBody}
+            </p>
           </div>
         </div>
       ) : null}

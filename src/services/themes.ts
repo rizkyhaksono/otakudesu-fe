@@ -6,3 +6,9 @@ export const getAnimeThemes = (title: string) =>
   api<AnimeThemeSet>(`/api/v1/anime/themes?title=${encodeURIComponent(title)}`, {
     revalidate: 21_600,
   }).catch(() => null);
+
+/** Like getAnimeThemes but lets upstream failures throw (null still means "no songs"). */
+export const getAnimeThemesStrict = (title: string) =>
+  api<AnimeThemeSet>(`/api/v1/anime/themes?title=${encodeURIComponent(title)}`, {
+    revalidate: 21_600,
+  });
