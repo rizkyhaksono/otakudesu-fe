@@ -229,7 +229,9 @@ export default function Hero({ slides }: { slides: HeroSlide[] }) {
                 </div>
               ) : null}
 
-              <div className="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-transparent" />
+              {/* Side fade only from sm up: on a narrow screen it covered the whole
+                  stage and hid the background trailer. */}
+              <div className="absolute inset-0 bg-background/30 sm:bg-transparent sm:bg-gradient-to-r sm:from-background sm:via-background/85 sm:to-transparent" />
               <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
 
               <div className="relative mx-auto flex h-full max-w-[1600px] items-end px-4 pb-12 sm:px-6 sm:pb-10">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PromoStrip from "@/components/promo/promo-strip";
 import Image from "next/image";
 import { Radio as RadioIcon } from "lucide-react";
 import type { Metadata } from "next";
@@ -113,6 +114,8 @@ export default async function HomePage({ params }: Props) {
       <Hero slides={heroSlides} />
 
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6">
+        <PromoStrip params={params} slot="home" className="mt-8" />
+
         <div className="mt-8">
           <QuoteWidget params={params} />
         </div>

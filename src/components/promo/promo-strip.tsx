@@ -1,41 +1,38 @@
-import { ExternalLink } from "lucide-react";
 import { getDictionary } from "@/lib/i18n/server";
+import PromoSlider from "@/components/promo/promo-slider";
 
 // The owner's own products (house ads, no ad network, no third-party script).
+// Previews are screenshots of each site's landing page, in public/promo/.
 const PRODUCTS = [
-  { name: "Web AI", href: "https://ai.zenhosta.com/" },
-  { name: "S Project", href: "https://cepatselesai.com/" },
+  { key: "zenhosta", name: "AI Zenhosta", host: "ai.zenhosta.com", href: "https://ai.zenhosta.com/", image: "/promo/ai-zenhosta.jpg" },
+  { key: "cepatselesai", name: "Cepat Selesai", host: "cepatselesai.com", href: "https://cepatselesai.com/", image: "/promo/cepatselesai.jpg" },
 ] as const;
 
-/** Strip under every player: "these are my products, give them a try". */
+/** Banner slider under every player and on the home page: the owner's own products. */
 export default async function PromoStrip({
   params,
   slot,
+  className = "mt-3",
 }: {
   params: Promise<{ locale: string }>;
   slot: string;
+  className?: string;
 }) {
   const { t } = await getDictionary(params);
 
   return (
-    <aside className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border p-3 text-sm">
-      <span className="text-muted-foreground border px-1.5 font-mono text-[10px] uppercase">{t.promo.label}</span>
-      <span>{t.promo.intro}</span>
-      {PRODUCTS.map((p) => (
-        <a
-          key={p.name}
-          href={`${p.href}?utm_source=otakudesu&utm_medium=house_ad&utm_campaign=${slot}`}
-          target="_blank"
-          rel="sponsored noopener"
-          data-umami-event="promo-click"
-          data-umami-event-product={p.name}
-          data-umami-event-slot={slot}
-          className="press text-primary inline-flex items-center gap-1 font-semibold hover:underline"
-        >
-          {p.name}
-          <ExternalLink className="size-3.5" aria-hidden />
-        </a>
-      ))}
-    </aside>
+    <div className={className}>
+      <PromoSlider
+        intro={t.promo.intro}
+        cta={t.promo.cta}
+        slides={PRODUCTS.map((p) => ({
+          name: p.name,
+          host: p.host,
+          image: p.image,
+          tagline: t.promo[p.key],
+          href: `${p.href}?utm_source=otakudesu&utm_medium=house_ad&utm_campaign=${slot}`,
+        }))}
+      />
+    </div>
   );
 }

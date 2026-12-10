@@ -45,7 +45,12 @@ const id = {
     theme: "Ganti tema",
     language: "Bahasa",
   },
-  promo: { label: "Iklan", intro: "Ini produk saya, silakan dicoba:" },
+  promo: {
+    intro: "Ini produk saya, silakan dicoba:",
+    cta: "Buka",
+    zenhosta: "AI pembuat aplikasi dan website untuk UMKM. Ceritakan idenya, langsung bisa dicoba.",
+    cepatselesai: "Asisten skripsi dan tugas kuliah, langsung di naskahmu sendiri.",
+  },
   common: {
     seeAll: "Lihat semua",
     playTrailer: "Putar trailer",
@@ -444,7 +449,12 @@ const en: Dictionary = {
     theme: "Toggle theme",
     language: "Language",
   },
-  promo: { label: "Ad", intro: "These are my own products, give them a try:" },
+  promo: {
+    intro: "These are my own products, give them a try:",
+    cta: "Open",
+    zenhosta: "AI app and website builder for small businesses. Describe the idea, try it right away.",
+    cepatselesai: "Thesis and coursework assistant, right inside your own draft.",
+  },
   common: {
     seeAll: "See all",
     playTrailer: "Play trailer",
@@ -834,7 +844,12 @@ const ja: Dictionary = {
     theme: "テーマ切替",
     language: "言語",
   },
-  promo: { label: "広告", intro: "私が作ったサービスです。ぜひお試しください:" },
+  promo: {
+    intro: "私が作ったサービスです。ぜひお試しください:",
+    cta: "開く",
+    zenhosta: "中小企業向けのAIアプリ・ウェブサイト作成ツール。アイデアを伝えるだけですぐ試せます。",
+    cepatselesai: "卒業論文やレポートを、自分の原稿の中で手伝うアシスタント。",
+  },
   common: {
     seeAll: "すべて見る",
     playTrailer: "予告編を再生",

@@ -59,6 +59,6 @@ export const config = {
   // Everything except Next internals, the API routes and the SEO files, which
   // are locale-independent and live outside `app/[locale]`.
   matcher: [
-    "/((?!_next/|api/|favicon\\.ico|sitemap\\.xml|robots\\.txt|manifest\\.webmanifest|opengraph-image).*)",
+    "/((?!_next/|api/|promo/|favicon\\.ico|sitemap\\.xml|robots\\.txt|manifest\\.webmanifest|opengraph-image).*)",
   ],
 };
