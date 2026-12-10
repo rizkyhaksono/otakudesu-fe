@@ -83,6 +83,20 @@ export async function getEpisodeMirror(content: string) {
   });
 }
 
+export type SourceMirror = {
+  quality: string;
+  video: { url: string; type: "mp4" | "hls" } | null;
+  embed: string | null;
+};
+
+/** Extra servers for one episode from other anime sites (may be empty). */
+export async function getEpisodeSources(title: string, episode: number) {
+  return api<{ mirrors: SourceMirror[] }>(
+    `/api/v1/anime/sources?title=${encodeURIComponent(title)}&episode=${episode}`,
+    { revalidate: 3600 },
+  );
+}
+
 export type MuseMatch = { playlist_id: string; title: string; url: string; score: number };
 
 /**

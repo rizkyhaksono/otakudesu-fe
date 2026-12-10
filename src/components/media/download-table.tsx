@@ -33,7 +33,7 @@ export default function DownloadTable({
               </span>
             ) : null}
             <ul className="flex flex-wrap gap-1.5">
-              {group.urls.map((link) => (
+              {group.urls.map((link, index) => (
                 <li key={`${link.provider}-${link.url}`}>
                   <a
                     href={link.url}
@@ -41,7 +41,7 @@ export default function DownloadTable({
                     rel="noopener noreferrer nofollow"
                     className="hover:bg-accent border px-2 py-1 text-xs transition-colors"
                   >
-                    {link.provider?.trim() || "Link"}
+                    Link {index + 1}
                   </a>
                 </li>
               ))}

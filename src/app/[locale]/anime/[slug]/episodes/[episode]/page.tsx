@@ -138,6 +138,8 @@ export default async function EpisodePage({ params }: Props) {
             title={data.episode || "Pemutar"}
             initialSource={initialSource}
             storageKey={`${slug}/${number}`}
+            seriesTitle={anime.title ?? slug}
+            episodeNumber={number}
             mirrors={mirrors}
             muse={muse}
           />

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ExternalLink, Loader2, MonitorPlay } from "lucide-react";
 import type { EpisodeMirror } from "@/types/api";
-import type { MuseMatch } from "@/services/anime";
+import type { MuseMatch, SourceMirror } from "@/services/anime";
 import { Button } from "@/components/ui/button";
 import VideoPlayer, { type VideoSource } from "@/components/anime/video-player";
 
@@ -49,6 +49,8 @@ async function resolve(mirror: EpisodeMirror): Promise<Resolved | null> {
 export default function EpisodePlayer({
   title,
   storageKey,
+  seriesTitle,
+  episodeNumber,
   initialSource,
   mirrors,
   muse,
@@ -56,6 +58,9 @@ export default function EpisodePlayer({
   title: string;
   /** Key for the resume position, e.g. `slug/episode`. */
   storageKey: string;
+  /** Series title and episode, used to look up backup servers on other sites. */
+  seriesTitle: string;
+  episodeNumber: number;
   initialSource?: PlayerSource | null;
   mirrors: EpisodeMirror[];
   /** Official licensed playlist, when one matches this series. */
@@ -80,6 +85,36 @@ export default function EpisodePlayer({
   const tried = useRef(new Set<string>());
 
   const run = useRef(0);
+
+  // Backup servers from other anime sites, fetched in the background. The
+  // promise lets the fallback loop wait for them when everything else failed.
+  const [extras, setExtras] = useState<SourceMirror[]>([]);
+  const extrasReady = useRef<Promise<SourceMirror[]>>(Promise.resolve([]));
+  useEffect(() => {
+    let alive = true;
+    const pending = fetch(
+      `/api/sources?title=${encodeURIComponent(seriesTitle)}&episode=${episodeNumber}`,
+    )
+      .then((response) => response.json() as Promise<{ data?: { mirrors?: SourceMirror[] } }>)
+      .then((body) => body.data?.mirrors ?? [])
+      .catch(() => [] as SourceMirror[]);
+    extrasReady.current = pending;
+    void pending.then((list) => {
+      if (alive) setExtras(list);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [seriesTitle, episodeNumber]);
+
+  const extraKey = (extra: SourceMirror) => extra.video?.url ?? extra.embed ?? "";
+  const applyExtra = (extra: SourceMirror) => {
+    tried.current.add(extraKey(extra));
+    setSelected(extraKey(extra));
+    setBlocked(null);
+    setSource(extra.video ? { kind: "video", ...extra.video } : { kind: "iframe", url: extra.embed! });
+    setStatus("ready");
+  };
 
   /*
    * Play `first`, and when it cannot play (resolve failed, host refuses
@@ -117,10 +152,20 @@ export default function EpisodePlayer({
         if (entry) lastBlocked ??= entry.url;
       }
 
+      // Every otakudesu server failed: fall back to the other sites.
+      const backups = await extrasReady.current;
+      if (id !== run.current) return;
+      const backup = backups.find((extra) => !tried.current.has(extraKey(extra)));
+      if (backup) {
+        applyExtra(backup);
+        return;
+      }
+
       setSource(null);
       setBlocked(lastBlocked);
       setStatus(lastBlocked ? "ready" : "error");
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- applyExtra only touches setters and refs
     [mirrors],
   );
 
@@ -135,10 +180,10 @@ export default function EpisodePlayer({
   // The page found nothing playable among its first few servers: keep
   // searching the rest in the browser instead of showing an empty frame.
   useEffect(() => {
-    if (initialSource || !mirrors.length) return;
+    if (initialSource) return;
     const id = window.setTimeout(() => void play(null), 0);
     return () => window.clearTimeout(id);
-  }, [initialSource, mirrors.length, play]);
+  }, [initialSource, play]);
 
   return (
     <div>
@@ -234,7 +279,7 @@ export default function EpisodePlayer({
         </div>
       ) : null}
 
-      {groups.length ? (
+      {groups.length || extras.length ? (
         <div className="mt-3 border">
           <p className="eyebrow flex items-center gap-1.5 border-b px-3 py-2">
             <MonitorPlay className="size-3.5" aria-hidden />
@@ -260,6 +305,27 @@ export default function EpisodePlayer({
                 ))}
               </div>
             ))}
+            {extras.length ? (
+              <div className="flex flex-wrap items-center gap-1.5 p-2">
+                <span className="text-muted-foreground shrink-0 pr-1 font-mono text-xs">Cadangan</span>
+                {extras.map((extra, index) => (
+                  <Button
+                    key={extraKey(extra)}
+                    size="sm"
+                    variant={selected === extraKey(extra) ? "default" : "outline"}
+                    onClick={() => {
+                      run.current++;
+                      applyExtra(extra);
+                    }}
+                    className="press h-7 font-mono text-xs"
+                    title={extra.quality}
+                  >
+                    Server {index + 1}
+                    {extra.quality !== "auto" ? ` · ${extra.quality}` : ""}
+                  </Button>
+                ))}
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}

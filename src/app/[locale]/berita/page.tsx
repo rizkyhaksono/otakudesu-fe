@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
-import { getNews } from "@/services/news";
+import { getNewsPage } from "@/services/news";
+import Pager from "@/components/media/pager";
 import PageShell from "@/components/media/page-shell";
 import EmptyState from "@/components/media/empty-state";
 import JsonLd from "@/components/seo/json-ld";
@@ -11,21 +12,32 @@ import { getDictionary } from "@/lib/i18n/server";
 
 export const revalidate = 1800;
 
-type Props = { params: Promise<{ locale: string }> };
+type Props = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ page?: string }>;
+};
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { t } = await getDictionary(params);
+const pageOf = (raw?: string) => Math.min(Math.max(Math.trunc(Number(raw)) || 1, 1), 500);
+const pageHref = (page: number) => (page > 1 ? `/berita?page=${page}` : "/berita");
+
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const [{ t }, { page }] = await Promise.all([getDictionary(params), searchParams]);
+  const current = pageOf(page);
+  const path = pageHref(current);
 
   return {
-    title: t.pages.news.title,
+    title: current > 1 ? `${t.pages.news.title} · Halaman ${current}` : t.pages.news.title,
     description: t.pages.news.description,
-    alternates: { canonical: "/berita", languages: localeAlternates("/berita") },
+    alternates: { canonical: path, languages: localeAlternates(path) },
   };
 }
 
-export default async function BeritaPage({ params }: Props) {
-  const { t } = await getDictionary(params);
-  const items = await getNews();
+export default async function BeritaPage({ params, searchParams }: Props) {
+  const [{ t }, { page }] = await Promise.all([getDictionary(params), searchParams]);
+  const current = pageOf(page);
+  const data = await getNewsPage(current).catch(() => null);
+  const items = data?.items ?? [];
+  const last = data ? Math.max(1, Math.ceil(data.total / data.per_page)) : 1;
 
   return (
     <PageShell
@@ -42,7 +54,7 @@ export default async function BeritaPage({ params }: Props) {
           "@context": "https://schema.org",
           "@type": "CollectionPage",
           name: "Berita anime terbaru",
-          url: absoluteUrl("/berita"),
+          url: absoluteUrl(pageHref(current)),
           hasPart: items.slice(0, 30).map((item) => ({
             "@type": "NewsArticle",
             headline: item.title,
@@ -84,6 +96,10 @@ export default async function BeritaPage({ params }: Props) {
             </li>
           ))}
         </ul>
+      ) : null}
+
+      {items.length ? (
+        <Pager current={current} last={last} href={pageHref} />
       ) : (
         <EmptyState
           title={t.pages.news.emptyTitle}
