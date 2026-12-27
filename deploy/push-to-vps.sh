@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Build otakudesu images locally, upload to VPS (no remote build), update Swarm services.
+# Backend goes live before the frontend is built: the frontend build prerenders pages
+# from the live API, so building it earlier would bake the old API's data into them.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -32,66 +34,57 @@ ssh_cmd() {
   SSHPASS="$VPS_PASS" sshpass -e ssh -o StrictHostKeyChecking=accept-new "${VPS_USER}@${VPS_HOST}" "$@"
 }
 
+# Upload one image, update its service and wait until the URL answers.
+release() {
+  local service="$1" image="$2" url="$3"
+
+  echo "==> Saving ${image}..."
+  docker save "$image" | gzip > "$ARCHIVE"
+
+  echo "==> Uploading archive ($(du -h "$ARCHIVE" | cut -f1))..."
+  SSHPASS="$VPS_PASS" sshpass -e scp -o StrictHostKeyChecking=accept-new "$ARCHIVE" "${VPS_USER}@${VPS_HOST}:/tmp/otakudesu-images.tar.gz"
+  rm -f "$ARCHIVE"
+
+  echo "==> Updating ${service} -> ${image}..."
+  ssh_cmd "SERVICE='${service}' IMAGE='${image}' URL='${url}' bash -s" <<'REMOTE'
+set -euo pipefail
+gunzip -c /tmp/otakudesu-images.tar.gz | docker load
+rm -f /tmp/otakudesu-images.tar.gz
+
+docker service update --image "$IMAGE" --detach=false "$SERVICE"
+STATE="$(docker service inspect "$SERVICE" --format '{{.UpdateStatus.State}}' 2>/dev/null || true)"
+[[ "$STATE" == "completed" || -z "$STATE" ]] || { echo "$SERVICE update state: $STATE" >&2; exit 1; }
+
+for attempt in {1..12}; do
+  curl -fsS --max-time 10 "$URL" >/dev/null && break
+  [[ "$attempt" == 12 ]] && { echo "Health check failed: $URL" >&2; exit 1; }
+  sleep 5
+done
+REMOTE
+}
+
+# Read before anything changes; also fails early when the VPS is unreachable.
+OLD_IMAGES="$(ssh_cmd "docker service inspect otakudesu_be otakudesu_fe --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}'" | tr '\n' ' ')"
+
 PLATFORM="${DOCKER_PLATFORM:-linux/amd64}"
 echo "==> Building backend (${PLATFORM})..."
 docker build --platform "${PLATFORM}" -t "${BE_TAG}" "${ROOT}/otakudesu-be"
+release otakudesu_be "${BE_TAG}" "${API_BUILD_URL}/api/health"
 
+# The build stage reads the live API, which Docker's cache cannot see, so never reuse it.
 echo "==> Building frontend (${PLATFORM}, API_BASE_URL=$API_BUILD_URL)..."
-docker build --platform "${PLATFORM}" \
+docker build --platform "${PLATFORM}" --no-cache-filter builder \
   --build-arg "API_BASE_URL=${API_BUILD_URL}" \
   --build-arg "NEXT_PUBLIC_SITE_URL=${SITE_URL}" \
   --build-arg "NEXT_PUBLIC_UMAMI_WEBSITE_ID=${NEXT_PUBLIC_UMAMI_WEBSITE_ID:-}" \
   -t "${FE_TAG}" \
   "${ROOT}/otakudesu-fe"
+release otakudesu_fe "${FE_TAG}" "${SITE_URL}/"
 
-echo "==> Saving images..."
-docker save "${BE_TAG}" "${FE_TAG}" | gzip > "$ARCHIVE"
-
-echo "==> Uploading archive ($(du -h "$ARCHIVE" | cut -f1))..."
-SSHPASS="$VPS_PASS" sshpass -e scp -o StrictHostKeyChecking=accept-new "$ARCHIVE" "${VPS_USER}@${VPS_HOST}:/tmp/otakudesu-images.tar.gz"
-
-echo "==> Updating Swarm services on VPS..."
-ssh_cmd "BE_TAG='${BE_TAG}' FE_TAG='${FE_TAG}' bash -s" <<'REMOTE'
-set -euo pipefail
-gunzip -c /tmp/otakudesu-images.tar.gz | docker load
-rm -f /tmp/otakudesu-images.tar.gz
-
-OLD_BE="$(docker service inspect otakudesu_be --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}' 2>/dev/null || true)"
-OLD_FE="$(docker service inspect otakudesu_fe --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}' 2>/dev/null || true)"
-
-echo "Updating otakudesu_be -> ${BE_TAG}"
-docker service update --image "${BE_TAG}" --detach=false otakudesu_be
-
-echo "Updating otakudesu_fe -> ${FE_TAG}"
-docker service update --image "${FE_TAG}" --detach=false otakudesu_fe
-
-BE_STATE="$(docker service inspect otakudesu_be --format '{{.UpdateStatus.State}}' 2>/dev/null || true)"
-FE_STATE="$(docker service inspect otakudesu_fe --format '{{.UpdateStatus.State}}' 2>/dev/null || true)"
-[[ "$BE_STATE" == "completed" || -z "$BE_STATE" ]] || { echo "Backend update state: $BE_STATE" >&2; exit 1; }
-[[ "$FE_STATE" == "completed" || -z "$FE_STATE" ]] || { echo "Frontend update state: $FE_STATE" >&2; exit 1; }
-
-for attempt in {1..12}; do
-  if curl -fsS --max-time 10 https://otakudesu.natee.my.id/ >/dev/null \
-    && curl -fsS --max-time 10 https://api.otakudesu.natee.my.id/api/health >/dev/null; then
-    break
-  fi
-  [[ "$attempt" == 12 ]] && { echo "Production health check failed" >&2; exit 1; }
-  sleep 5
-done
-
-docker service ps otakudesu_be otakudesu_fe --no-trunc | head -6
-
-for img in "$OLD_BE" "$OLD_FE"; do
-  [[ -z "$img" ]] && continue
-  docker image rm "$img" 2>/dev/null || true
-done
-echo "Services:"
-docker service ls | grep otakudesu
-REMOTE
-
-rm -f "$ARCHIVE"
+echo "==> Removing old images on VPS..."
+ssh_cmd "for img in ${OLD_IMAGES}; do docker image rm \"\$img\" 2>/dev/null || true; done; docker service ls | grep otakudesu"
 
 echo "==> Removing local images to free disk..."
 docker rmi "${BE_TAG}" "${FE_TAG}" 2>/dev/null || true
 
-echo "Done. Check https://otakudesu.natee.my.id"
+echo "Done. Check ${SITE_URL}"
