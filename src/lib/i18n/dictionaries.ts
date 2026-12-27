@@ -75,6 +75,7 @@ const id = {
     resultsFor: "hasil untuk",
     untitled: "Tanpa judul",
     episodesShort: "eps",
+    genreHint: "Pilih sampai {max} genre. Judul tampil kalau punya salah satunya.",
   },
   support: {
     eyebrow: "Gratis · Open source",
@@ -489,6 +490,7 @@ const en: Dictionary = {
     resultsFor: "results for",
     untitled: "Untitled",
     episodesShort: "eps",
+    genreHint: "Pick up to {max} genres. Titles show up if they have any of them.",
   },
   support: {
     eyebrow: "Free · Open source",
@@ -894,6 +896,7 @@ const ja: Dictionary = {
     resultsFor: "件の検索結果：",
     untitled: "タイトルなし",
     episodesShort: "話",
+    genreHint: "ジャンルは{max}個まで選べます。いずれかに当てはまる作品を表示します。",
   },
   support: {
     eyebrow: "無料 · オープンソース",

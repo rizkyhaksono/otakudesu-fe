@@ -50,8 +50,9 @@ export const discoverByGenre = (id: number, page = 1, type: "movie" | "tv" = "mo
 export type MovieCategory = "trending" | "popular" | "top-rated" | "tv" | "tv-top-rated";
 
 /** Paginated category listing behind each home shelf's "see all". */
-export async function listMovies(category: MovieCategory, page = 1) {
+export async function listMovies(category: MovieCategory, page = 1, genres: string[] = []) {
   const params = new URLSearchParams({ category });
+  if (genres.length) params.set("genre", genres.join(","));
   if (page > 1) params.set("page", String(page));
 
   return apiOr<MoviePage<MovieSummary>>(

@@ -41,9 +41,9 @@ export const getAnimeList = () =>
 
 export const getGenres = () => apiOr<Genre[]>("/api/v1/anime/genres", [], { revalidate: 86_400 });
 
-export const getAnimeByGenre = (slug: string, page: number) =>
+export const getAnimeByGenre = (genres: string[], page: number) =>
   api<{ anime: GenreAnime[]; pagination: Pagination | false }>(
-    `/api/v1/anime/genres/${slug}?page=${page}`,
+    `/api/v1/anime/genres/${genres.map(encodeURIComponent).join(",")}?page=${page}`,
     { revalidate: 1800 },
   );
 

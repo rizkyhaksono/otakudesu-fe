@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ComicGenre } from "@/types/api";
+import GenreFilter from "@/components/media/genre-filter";
 import SearchForm from "@/components/search/search-form";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/client";
@@ -23,7 +24,7 @@ export default function CatalogueFilters({
   active,
 }: {
   genres: ComicGenre[];
-  active: { genre?: string; type?: string; sort?: string; q?: string };
+  active: { genres: string[]; type?: string; sort?: string; q?: string };
 }) {
   const { t } = useI18n();
   const sortLabel = { latest: t.pages.comicBrowse.newest, popular: t.pages.comicBrowse.mostPopular };
@@ -31,10 +32,11 @@ export default function CatalogueFilters({
   const href = (patch: Partial<typeof active>) => {
     const next = { ...active, ...patch };
     const params = new URLSearchParams();
-    for (const key of ["q", "type", "sort", "genre"] as const) {
+    for (const key of ["q", "type", "sort"] as const) {
       const value = next[key];
       if (value) params.set(key, value);
     }
+    if (next.genres.length) params.set("genre", next.genres.join(","));
     const query = params.toString();
     return `/comic/browse${query ? `?${query}` : ""}`;
   };
@@ -75,28 +77,12 @@ export default function CatalogueFilters({
         </Row>
       </div>
 
-      {/* 100+ genre chips pushed the results off a phone screen; folded by
-          default, open while a genre is selected. Native <details>, no JS. */}
-      {genres.length ? (
-        <details open={Boolean(active.genre)}>
-          <summary className="eyebrow hover:text-foreground w-fit cursor-pointer py-2">
-            {t.pages.comicBrowse.genre}:{" "}
-            {genres.find((genre) => genre.slug === active.genre)?.name ?? t.pages.comicBrowse.all} (
-            {genres.length})
-          </summary>
-          <div className="flex-hairline mt-1.5">
-            <Chip href={href({ genre: undefined })} on={!active.genre}>
-              {t.pages.comicBrowse.all}
-            </Chip>
-            {genres.map((genre) => (
-              <Chip key={genre.slug} href={href({ genre: genre.slug })} on={active.genre === genre.slug}>
-                {genre.icon ? <span aria-hidden>{genre.icon}</span> : null}
-                {genre.name}
-              </Chip>
-            ))}
-          </div>
-        </details>
-      ) : null}
+      <GenreFilter
+        genres={genres}
+        selected={active.genres}
+        href={(genres) => href({ genres })}
+        t={t}
+      />
     </div>
   );
 }

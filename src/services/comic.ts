@@ -26,17 +26,17 @@ export const getComic = (slug: string) =>
 export const getComicChapter = (slug: string, chapter: number) =>
   api<ComicChapter>(`/api/v1/comic/${slug}/chapter/${chapter}`, { revalidate: 3600 });
 
-/** Full catalogue: paginated, filterable by genre, searchable. */
+/** Full catalogue: paginated, filterable by genres, searchable. */
 export async function browseComics(options: {
   page?: number;
-  genre?: string;
+  genres?: string[];
   q?: string;
   type?: string;
   sort?: string;
 } = {}) {
   const params = new URLSearchParams();
   if (options.page && options.page > 1) params.set("page", String(options.page));
-  if (options.genre) params.set("genre", options.genre);
+  if (options.genres?.length) params.set("genre", options.genres.join(","));
   if (options.q) params.set("q", options.q);
   if (options.type) params.set("type", options.type);
   if (options.sort) params.set("sort", options.sort);

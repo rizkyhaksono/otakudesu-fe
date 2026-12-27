@@ -9,29 +9,32 @@ import Pager from "@/components/media/pager";
 import EmptyState from "@/components/media/empty-state";
 import CatalogueFilters from "@/components/comic/catalogue-filters";
 import { getDictionary } from "@/lib/i18n/server";
+import { parseGenres } from "@/lib/genres";
 
 export const revalidate = 1800;
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ page?: string; genre?: string; q?: string; type?: string; sort?: string }>;
+  searchParams: Promise<{ page?: string; genre?: string | string[]; q?: string; type?: string; sort?: string }>;
 };
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const [{ t }, { page, genre, q }] = await Promise.all([getDictionary(params), searchParams]);
   const number = Number.parseInt(page ?? "1", 10) || 1;
+  const genres = parseGenres(genre);
 
   const title = q
     ? `${t.crumbs.search} “${q}”`
-    : genre
-      ? `${t.crumbs.comic} ${genre.replace(/-/g, " ")}`
+    : genres.length
+      ? `${t.crumbs.comic} ${genres.join(", ").replace(/-/g, " ")}`
       : t.pages.comicBrowse.title;
 
   return {
     title: number > 1 ? `${title} — ${t.common.page} ${number}` : title,
     description: t.pages.comic.description,
     alternates: { canonical: "/comic/browse", languages: localeAlternates("/comic/browse") },
-    robots: q || number > 1 ? { index: false, follow: true } : undefined,
+    // Genre combinations are endless; keep crawlers out of them.
+    robots: q || number > 1 || genres.length > 1 ? { index: false, follow: genres.length < 2 } : undefined,
   };
 }
 
@@ -43,11 +46,12 @@ export default async function ComicBrowsePage({ params, searchParams }: Props) {
   const number = Number.parseInt(page ?? "1", 10) || 1;
   if (number < 1) notFound();
 
-  const data = await browseComics({ page: number, genre, q, type, sort });
+  const genres = parseGenres(genre);
+  const data = await browseComics({ page: number, genres, q, type, sort });
 
   const buildHref = (target: number) => {
     const params = new URLSearchParams();
-    if (genre) params.set("genre", genre);
+    if (genres.length) params.set("genre", genres.join(","));
     if (q) params.set("q", q);
     if (type) params.set("type", type);
     if (sort) params.set("sort", sort);
@@ -66,7 +70,7 @@ export default async function ComicBrowsePage({ params, searchParams }: Props) {
       ]}
       wide
     >
-      <CatalogueFilters genres={data.genres} active={{ genre, type, sort, q }} />
+      <CatalogueFilters genres={data.genres} active={{ genres, type, sort, q }} />
 
       {data.comics.length ? (
         <>

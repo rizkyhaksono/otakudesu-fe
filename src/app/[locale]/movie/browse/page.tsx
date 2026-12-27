@@ -2,12 +2,14 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { localeAlternates } from "@/lib/site";
 import { notFound } from "next/navigation";
-import { listMovies, type MovieCategory } from "@/services/movie";
+import { getMovieGenres, listMovies, type MovieCategory } from "@/services/movie";
 import PageShell from "@/components/media/page-shell";
 import PosterCard from "@/components/media/poster-card";
 import PosterGrid from "@/components/media/poster-grid";
 import Pager from "@/components/media/pager";
 import EmptyState from "@/components/media/empty-state";
+import GenreFilter from "@/components/media/genre-filter";
+import { parseGenres } from "@/lib/genres";
 import { isBackendReachable } from "@/lib/api";
 import BackendDown from "@/components/media/backend-down";
 import { cn } from "@/lib/utils";
@@ -27,16 +29,28 @@ const CATEGORIES: { value: MovieCategory; key: keyof Dictionary["pages"]["movie"
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ category?: string; page?: string }>;
+  searchParams: Promise<{ category?: string; page?: string; genre?: string | string[] }>;
 };
 
-function resolve(value?: string) {
-  return CATEGORIES.find((entry) => entry.value === value) ?? CATEGORIES[0]!;
+function resolve(value: string | undefined, genres: string[]) {
+  const active = CATEGORIES.find((entry) => entry.value === value) ?? CATEGORIES[0]!;
+  // TMDB cannot filter its trending chart, so a genre moves that tab to popular movies.
+  return genres.length && active.value === "trending" ? CATEGORIES[1]! : active;
+}
+
+const isSeries = (category: MovieCategory) => category.startsWith("tv");
+
+function browseHref(category: MovieCategory, genres: string[], page = 1) {
+  const params = new URLSearchParams({ category });
+  if (genres.length) params.set("genre", genres.join(","));
+  if (page > 1) params.set("page", String(page));
+  return `/movie/browse?${params}`;
 }
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
-  const [{ t }, { category, page }] = await Promise.all([getDictionary(params), searchParams]);
-  const active = resolve(category);
+  const [{ t }, { category, page, genre }] = await Promise.all([getDictionary(params), searchParams]);
+  const genres = parseGenres(genre);
+  const active = resolve(category, genres);
   const label = t.pages.movie[active.key];
   const number = Number.parseInt(page ?? "1", 10) || 1;
 
@@ -44,23 +58,29 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     title: number > 1 ? `${label} — ${t.common.page} ${number}` : label,
     description: t.pages.movie.description,
     alternates: { canonical: `/movie/browse?category=${active.value}`, languages: localeAlternates(`/movie/browse?category=${active.value}`) },
-    robots: number > 1 ? { index: false, follow: true } : undefined,
+    // Genre combinations are endless; keep crawlers out of them.
+    robots: number > 1 || genres.length ? { index: false, follow: !genres.length } : undefined,
   };
 }
 
 export default async function MovieBrowsePage({ params, searchParams }: Props) {
-  const [{ t }, { category, page }] = await Promise.all([getDictionary(params), searchParams]);
-  const active = resolve(category);
+  const [{ t }, { category, page, genre }] = await Promise.all([getDictionary(params), searchParams]);
+  const selected = parseGenres(genre);
+  const active = resolve(category, selected);
   const label = t.pages.movie[active.key];
   const number = Number.parseInt(page ?? "1", 10) || 1;
   if (number < 1) notFound();
 
-  const data = await listMovies(active.value, number);
+  const [data, allGenres] = await Promise.all([
+    listMovies(active.value, number, selected),
+    getMovieGenres(),
+  ]);
+  const genres = (isSeries(active.value) ? allGenres.tv : allGenres.movie).map(({ id, name }) => ({
+    slug: String(id),
+    name,
+  }));
   const empty = data.results.length === 0;
   const backendUp = empty ? await isBackendReachable() : true;
-
-  const buildHref = (target: number) =>
-    `/movie/browse?category=${active.value}${target > 1 ? `&page=${target}` : ""}`;
 
   return (
     <PageShell
@@ -73,11 +93,12 @@ export default async function MovieBrowsePage({ params, searchParams }: Props) {
       ]}
       wide
     >
-      <nav aria-label={t.pages.tv.categories} className="flex-hairline mb-6">
+      <nav aria-label={t.pages.tv.categories} className="flex-hairline mb-3">
         {CATEGORIES.map((entry) => (
           <Link
             key={entry.value}
-            href={`/movie/browse?category=${entry.value}`}
+            // Movies and series have different genre ids, so the choice only survives within one of them.
+            href={browseHref(entry.value, isSeries(entry.value) === isSeries(active.value) ? selected : [])}
             className={cn(
               "press px-3 py-1.5 font-mono text-xs uppercase",
               entry.value === active.value
@@ -90,12 +111,21 @@ export default async function MovieBrowsePage({ params, searchParams }: Props) {
         ))}
       </nav>
 
+      <div className="mb-6">
+        <GenreFilter
+          genres={genres}
+          selected={selected}
+          href={(next) => browseHref(active.value, next)}
+          t={t}
+        />
+      </div>
+
       {empty && !backendUp ? <BackendDown /> : null}
 
       {empty && backendUp ? (
         <EmptyState
-          title={t.pages.movie.emptyTitle}
-          description={t.pages.movie.emptyBody}
+          title={selected.length ? t.pages.movie.noResults : t.pages.movie.emptyTitle}
+          description={selected.length ? undefined : t.pages.movie.emptyBody}
           action={{ href: "/", label: t.pages.news.backHome }}
         />
       ) : null}
@@ -116,7 +146,11 @@ export default async function MovieBrowsePage({ params, searchParams }: Props) {
               />
             ))}
           </PosterGrid>
-          <Pager current={data.page} last={data.total_pages} href={buildHref} />
+          <Pager
+            current={data.page}
+            last={data.total_pages}
+            href={(target) => browseHref(active.value, selected, target)}
+          />
         </>
       ) : null}
     </PageShell>
