@@ -106,7 +106,7 @@ const id = {
       "Manga, manhwa dan manhua. Pembaca bawaan punya mode gulir dan halaman, plus penanda chapter yang sudah dibaca.",
     movieTitle: "Menu Film",
     movieBody:
-      "Metadata dari TMDB dengan beberapa pemutar yang bisa ditukar, plus tautan Letterboxd untuk yang suka mencatat tontonan.",
+      "Info dari TMDB, trailer, dan daftar layanan resmi yang menayangkannya di Indonesia, plus tautan Letterboxd untuk yang suka mencatat tontonan.",
     moreTitle: "TV, Radio & Berita",
     moreBody:
       "Siaran TV Indonesia, ratusan stasiun radio lokal, dan berita anime terbaru — semuanya ada di menu ini.",
@@ -250,7 +250,7 @@ const id = {
     },
     movie: {
       title: "Film & Serial",
-      description: "Data dari TMDB, pemutar dari beberapa server.",
+      description: "Info film dan serial, trailer, dan layanan resmi untuk menontonnya di Indonesia.",
       searchPlaceholder: "Cari film atau serial…",
       notConfiguredTitle: "Sumber film belum dikonfigurasi",
       notConfiguredBody:
@@ -274,6 +274,16 @@ const id = {
       rating: "Rating",
       rateLetterboxd: "Catat dan beri bintang",
       rateTmdbNote: "Serial tidak ada di Letterboxd",
+      viewDetail: "Lihat detail",
+      watchTitle: "Tonton di (Indonesia)",
+      watchEmpty: "Belum ada layanan resmi di Indonesia untuk judul ini.",
+      watchLink: "Lihat cara menonton di TMDB",
+      watchCredit: "Data layanan dari JustWatch. Ketersediaan bisa berubah.",
+      offerSubscription: "Langganan",
+      offerFree: "Gratis",
+      offerAds: "Gratis dengan iklan",
+      offerRent: "Sewa",
+      offerBuy: "Beli",
       more: "Selengkapnya",
       officialSite: "Situs resmi",
     },
@@ -510,7 +520,7 @@ const en: Dictionary = {
       "Manga, manhwa and manhua. The built-in reader does strip and paged modes, and marks the chapters you have already read.",
     movieTitle: "The Movies menu",
     movieBody:
-      "TMDB metadata with several interchangeable players, plus Letterboxd links if you keep a watch log.",
+      "TMDB info, trailers and the official services that carry each title in Indonesia, plus Letterboxd links if you keep a watch log.",
     moreTitle: "TV, Radio & News",
     moreBody:
       "Indonesian live TV, hundreds of local radio stations, and the latest anime news all sit under this menu.",
@@ -652,7 +662,7 @@ const en: Dictionary = {
     },
     movie: {
       title: "Movies & Series",
-      description: "Metadata from TMDB, playback from several servers.",
+      description: "Film and series info, trailers, and the official services that carry them in Indonesia.",
       searchPlaceholder: "Search movies or series…",
       notConfiguredTitle: "The film source is not configured",
       notConfiguredBody:
@@ -676,6 +686,16 @@ const en: Dictionary = {
       rating: "Rating",
       rateLetterboxd: "Log it and give it stars",
       rateTmdbNote: "Letterboxd does not catalogue series",
+      viewDetail: "View details",
+      watchTitle: "Where to watch (Indonesia)",
+      watchEmpty: "No official service in Indonesia carries this title yet.",
+      watchLink: "See watch options on TMDB",
+      watchCredit: "Service data from JustWatch. Availability can change.",
+      offerSubscription: "Subscription",
+      offerFree: "Free",
+      offerAds: "Free with ads",
+      offerRent: "Rent",
+      offerBuy: "Buy",
       more: "More",
       officialSite: "Official site",
     },
@@ -905,7 +925,7 @@ const ja: Dictionary = {
       "マンガ・マンファ・マンフア。内蔵ビューアは縦スクロールとページ送りに対応し、既読の話数も記録します。",
     movieTitle: "映画メニュー",
     movieBody:
-      "TMDB のメタデータと切り替え可能な複数プレーヤー、さらに Letterboxd へのリンク。",
+      "TMDB の作品情報、予告編、インドネシアで視聴できる公式サービス、さらに Letterboxd へのリンク。",
     moreTitle: "TV・ラジオ・ニュース",
     moreBody:
       "インドネシアのライブTV、数百のローカルラジオ局、最新のアニメニュースはこのメニューにあります。",
@@ -1047,7 +1067,7 @@ const ja: Dictionary = {
     },
     movie: {
       title: "映画・ドラマ",
-      description: "メタデータは TMDB、再生は複数のサーバーから。",
+      description: "映画・ドラマの情報、予告編、インドネシアで視聴できる公式サービス。",
       searchPlaceholder: "映画やドラマを検索…",
       notConfiguredTitle: "映画の情報源が未設定です",
       notConfiguredBody:
@@ -1071,6 +1091,16 @@ const ja: Dictionary = {
       rating: "評価",
       rateLetterboxd: "記録して星をつける",
       rateTmdbNote: "Letterboxd はドラマを扱っていません",
+      viewDetail: "詳細を見る",
+      watchTitle: "視聴できるサービス（インドネシア）",
+      watchEmpty: "この作品を配信しているインドネシアの公式サービスはまだありません。",
+      watchLink: "TMDB で視聴方法を見る",
+      watchCredit: "配信情報は JustWatch 提供。変更される場合があります。",
+      offerSubscription: "見放題",
+      offerFree: "無料",
+      offerAds: "広告付き無料",
+      offerRent: "レンタル",
+      offerBuy: "購入",
       more: "関連リンク",
       officialSite: "公式サイト",
     },

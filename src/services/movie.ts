@@ -5,7 +5,6 @@ import type {
   MovieEpisode,
   MovieHome,
   MoviePage,
-  MovieSources,
   MovieSummary,
 } from "@/types/api";
 
@@ -46,15 +45,6 @@ export const discoverByGenre = (id: number, page = 1, type: "movie" | "tv" = "mo
     `/api/v1/movie/genres/${id}?page=${page}&type=${type}`,
     { page, total_pages: 0, results: [] },
     { revalidate: 3600 },
-  );
-
-export const getMovieSources = (id: number) =>
-  api<MovieSources>(`/api/v1/movie/${id}/sources`, { revalidate: 86_400 });
-
-export const getSeriesSources = (id: number, season: number, episode: number) =>
-  api<MovieSources>(
-    `/api/v1/movie/tv/${id}/sources?season=${season}&episode=${episode}`,
-    { revalidate: 86_400 },
   );
 
 export type MovieCategory = "trending" | "popular" | "top-rated" | "tv" | "tv-top-rated";

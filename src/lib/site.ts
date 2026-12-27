@@ -2,8 +2,8 @@
  * Build-time feature flags. `NEXT_PUBLIC_` because the nav and search also
  * render in client components, so the value has to be inlined into the bundle.
  *
- * Movies are off on the public deployment; self-hosters opt in with
- * `NEXT_PUBLIC_ENABLE_MOVIE=true`.
+ * Movies need a TMDB token on the backend, so they are opt-in with
+ * `NEXT_PUBLIC_ENABLE_MOVIE=true`. The Dockerfile turns them on.
  */
 export const FEATURES = {
   movie: process.env.NEXT_PUBLIC_ENABLE_MOVIE === "true",
@@ -14,7 +14,7 @@ export const SITE = {
   shortName: "Natee",
   tagline: FEATURES.movie ? "Anime, komik, film & TV Indonesia" : "Anime, komik & TV Indonesia",
   description: FEATURES.movie
-    ? "Nonton anime sub Indo, baca komik dan manhwa, streaming film & serial, plus siaran TV Indonesia — semuanya gratis dalam satu tempat."
+    ? "Nonton anime sub Indo, baca komik dan manhwa, plus siaran TV dan radio Indonesia — semuanya gratis. Ada juga trailer dan info tempat nonton resmi film & serial."
     : "Nonton anime sub Indo, baca komik dan manhwa, plus siaran TV dan radio Indonesia — semuanya gratis dalam satu tempat.",
   locale: "id_ID",
   lang: "id",

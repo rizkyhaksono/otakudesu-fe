@@ -3,10 +3,10 @@ import PromoStrip from "@/components/promo/promo-strip";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { metaDescription } from "@/lib/seo";
-import { getMovie, getMovieSources } from "@/services/movie";
+import { getMovie } from "@/services/movie";
 import PageShell from "@/components/media/page-shell";
 import { dictionaryFor } from "@/lib/i18n/server";
-import EmbedPlayer from "@/components/movie/embed-player";
+import WatchOptions from "@/components/movie/watch-options";
 import { MovieCast, MovieFacts } from "@/components/movie/detail-body";
 import ExternalLinks from "@/components/movie/external-links";
 import RecordView from "@/components/history/record-view";
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const description = metaDescription(
     movie.overview,
-    `Nonton ${movie.title} subtitle Indonesia — sinopsis, pemeran dan rating lengkap.`,
+    `${movie.title} — ${t.pages.movie.description}`,
   );
 
   return {
@@ -57,7 +57,7 @@ export default async function MovieDetailPage({ params }: Props) {
   const id = parseId(raw);
   if (Number.isNaN(id)) notFound();
 
-  const [movie, sources] = await Promise.all([getMovie(id), getMovieSources(id)]);
+  const movie = await getMovie(id);
   if (!movie) notFound();
 
   return (
@@ -104,7 +104,7 @@ export default async function MovieDetailPage({ params }: Props) {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_260px]">
         <div className="min-w-0">
-          <EmbedPlayer sources={sources?.sources ?? []} title={movie.title ?? ""} />
+          <WatchOptions detail={movie} t={t} />
           <PromoStrip params={params} slot="movie" />
 
           <div className="mt-6">
@@ -145,16 +145,6 @@ export default async function MovieDetailPage({ params }: Props) {
               href={`/movie/${id}`}
               poster={movie.poster}
             />
-            {movie.trailer ? (
-              <a
-                href={movie.trailer}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:bg-accent border px-4 py-2 text-center text-sm font-medium transition-colors"
-              >
-                Tonton trailer
-              </a>
-            ) : null}
           </div>
 
           {movie.genres.length ? (

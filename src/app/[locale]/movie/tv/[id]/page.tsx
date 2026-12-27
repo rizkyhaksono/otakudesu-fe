@@ -3,10 +3,10 @@ import PromoStrip from "@/components/promo/promo-strip";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { metaDescription } from "@/lib/seo";
-import { getSeason, getSeries, getSeriesSources } from "@/services/movie";
+import { getSeason, getSeries } from "@/services/movie";
 import PageShell from "@/components/media/page-shell";
 import { dictionaryFor } from "@/lib/i18n/server";
-import EmbedPlayer from "@/components/movie/embed-player";
+import WatchOptions from "@/components/movie/watch-options";
 import SeasonPicker from "@/components/movie/season-picker";
 import { MovieCast, MovieFacts } from "@/components/movie/detail-body";
 import ExternalLinks from "@/components/movie/external-links";
@@ -74,10 +74,7 @@ export default async function SeriesDetailPage({ params, searchParams }: Props) 
   const season = parseNumber(query.s, firstSeason);
   const episode = parseNumber(query.e, 1);
 
-  const [seasonData, sources] = await Promise.all([
-    getSeason(id, season),
-    getSeriesSources(id, season, episode),
-  ]);
+  const seasonData = await getSeason(id, season);
 
   const currentEpisode = seasonData?.episodes.find((item) => item.episode_number === episode);
 
@@ -125,10 +122,7 @@ export default async function SeriesDetailPage({ params, searchParams }: Props) 
 
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <div className="min-w-0">
-          <EmbedPlayer
-            sources={sources?.sources ?? []}
-            title={`${series.title} S${season}E${episode}`}
-          />
+          <WatchOptions detail={series} t={t} />
           <PromoStrip params={params} slot="movie-tv" />
 
           <p className="text-muted-foreground mt-3 font-mono text-xs uppercase">

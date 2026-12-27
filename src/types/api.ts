@@ -231,6 +231,13 @@ export type MovieEpisode = {
   runtime: number | null;
 };
 
+export type WatchProvider = {
+  id: number;
+  name: string;
+  logo: string | null;
+  offers: ("subscription" | "free" | "ads" | "rent" | "buy")[];
+};
+
 export type MovieDetail = MovieSummary & {
   tagline: string | null;
   status: string | null;
@@ -240,6 +247,8 @@ export type MovieDetail = MovieSummary & {
   director: string | null;
   cast: { name: string; character: string | null; profile: string | null }[];
   trailer: string | null;
+  /** Official services in Indonesia; `link` is the title's TMDB watch page. */
+  watch: { link: string | null; providers: WatchProvider[] };
   homepage: string | null;
   imdb_id: string | null;
   seasons: MovieSeasonRef[];
@@ -249,16 +258,6 @@ export type MovieHome = {
   trending: MovieSummary[];
   popular_movies: MovieSummary[];
   popular_tv: MovieSummary[];
-};
-
-export type EmbedSource = { provider: string; name: string; url: string };
-
-export type MovieSources = {
-  media_type: MediaType;
-  id: number;
-  season?: number;
-  episode?: number;
-  sources: EmbedSource[];
 };
 
 export type MoviePage<T> = { page: number; total_pages: number; results: T[] };

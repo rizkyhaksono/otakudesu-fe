@@ -82,6 +82,7 @@ export default async function HomePage({ params }: Props) {
         .filter(Boolean)
         .join(" · ") || null,
       synopsis: item.overview ?? null,
+      cta: t.pages.movie.viewDetail,
     })),
     ...comic.latest_manga.slice(0, 1).map((item) => ({
       href: `/comic/${item.slug}`,

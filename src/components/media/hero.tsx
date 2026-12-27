@@ -19,6 +19,8 @@ export type HeroSlide = {
   synopsis?: string | null;
   /** YouTube id of the official trailer, when one was matched. */
   trailerId?: string | null;
+  /** Label of the main button, for titles that are not played on this site. */
+  cta?: string;
 };
 
 const INTERVAL_MS = 7000;
@@ -278,7 +280,7 @@ export default function Hero({ slides }: { slides: HeroSlide[] }) {
                         className="press inline-flex min-h-11 items-center gap-2 bg-foreground px-5 py-2.5 text-sm font-semibold text-background hover:bg-primary hover:text-primary-foreground"
                       >
                         <Play className="size-4 fill-current" aria-hidden />
-                        Tonton sekarang
+                        {slide.cta ?? "Tonton sekarang"}
                       </Link>
                       {slide.trailerId ? (
                         <button

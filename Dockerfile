@@ -13,8 +13,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # at build time for a complete first render. Both self-heal via ISR if not.
 ARG API_BASE_URL=http://localhost:3000
 ARG NEXT_PUBLIC_SITE_URL=https://otakudesu.natee.my.id
-# Movies are off on the public build; pass `true` when self-hosting.
-ARG NEXT_PUBLIC_ENABLE_MOVIE=false
+# Movies need TMDB_ACCESS_TOKEN on the backend; pass `false` to hide the section.
+ARG NEXT_PUBLIC_ENABLE_MOVIE=true
 # Self-hosted Umami; the tracker loads only when the website id is set.
 ARG NEXT_PUBLIC_UMAMI_WEBSITE_ID=
 ENV API_BASE_URL=$API_BASE_URL NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \

@@ -6,7 +6,7 @@
 [![Next.js](https://img.shields.io/badge/next.js-16-black)](https://nextjs.org)
 
 Frontend for the [Otakudesu Community API](https://github.com/rizkyhaksono/otakudesu-be).
-Nonton anime, baca komik, streaming film & serial, dan siaran TV Indonesia — dalam satu tempat.
+Nonton anime, baca komik, cari tempat nonton resmi film & serial, dan siaran TV Indonesia — dalam satu tempat.
 
 ## Features
 
@@ -14,8 +14,8 @@ Nonton anime, baca komik, streaming film & serial, dan siaran TV Indonesia — d
   download tables, batch downloads, genres, weekly schedule, search
 - **Komik** — a real reader: vertical-strip and paged modes, adjustable width, keyboard navigation,
   reading progress, chapter picker, and read-chapter markers
-- **Film & serial** *(self-host only — off on the public site)* — TMDB metadata with a
-  multi-provider player and a "Server 1 / 2 / 3" switcher; season and episode selection for series
+- **Film & serial** — TMDB metadata, trailers and the official services that carry each title in
+  Indonesia (JustWatch data); season and episode guide for series. No films are played here
 - **TV Indonesia** — live HLS streaming with category filtering, quality selection, and automatic
   fallback to the backend proxy for channels without CORS
 - **Cross-domain** — "Lanjutkan" history rail and bookmarks, stored locally, no account needed
@@ -68,20 +68,19 @@ The backend must be running for content to appear. See
 | `NEXT_PUBLIC_SITE_URL` | | Public origin used for canonical URLs, sitemap and OpenGraph tags. |
 | `PUBLIC_API_BASE_URL` | | Backend origin as the browser reaches it, for the live TV and radio stream proxies. Defaults to `API_BASE_URL`; set it when that is an internal address. Runtime. |
 | `INTERNAL_API_TOKEN` | | Same value as the backend's. Sent on server-side API calls so page renders skip the backend's per-IP rate limit. Runtime, server-only. |
-| `NEXT_PUBLIC_ENABLE_MOVIE` | | `true` turns on the Movies section (nav, home rails, search hits, `/movie` routes). Off by default — the public deployment hides it. Build-time, so it needs a rebuild. |
+| `NEXT_PUBLIC_ENABLE_MOVIE` | | `true` turns on the Movies section (nav, home rails, search hits, `/movie` routes). The Docker image has it on; a build without the variable has it off. Build-time, so it needs a rebuild. |
 
-### Film (self-host)
+### Film
 
-The public deployment hides the movie section. To turn it on in your own instance:
+The movie section needs `TMDB_ACCESS_TOKEN` on the backend — without it the movie endpoints return
+empty results. To hide the section, build the image with the flag off:
 
-1. Set `TMDB_ACCESS_TOKEN` on the backend — without it the movie endpoints return empty results.
-2. Build the frontend with `NEXT_PUBLIC_ENABLE_MOVIE=true`, either in `.env` or as a build arg:
-   ```bash
-   docker build --build-arg NEXT_PUBLIC_ENABLE_MOVIE=true --build-arg API_BASE_URL=https://your-api -t otakudesu-fe .
-   ```
+```bash
+docker build --build-arg NEXT_PUBLIC_ENABLE_MOVIE=false --build-arg API_BASE_URL=https://your-api -t otakudesu-fe .
+```
 
-The flag is read at build time, so changing it needs a rebuild. With it on, Film shows up in the
-nav, home rails, search results and sitemap, and the `/movie` routes come back.
+The flag is read at build time, so changing it needs a rebuild. With it off, Film disappears from the
+nav, home rails, search results and sitemap, and the `/movie` routes return 404.
 
 ## Scripts
 

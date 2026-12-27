@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { FEATURES } from "@/lib/site";
 
 /**
- * Movies are off on the public deployment (`NEXT_PUBLIC_ENABLE_MOVIE`). This
+ * Movies can be switched off at build time (`NEXT_PUBLIC_ENABLE_MOVIE`). This
  * one gate turns every `/movie/**` route into a real 404 instead of a page
  * that fetches and renders nothing.
  */
