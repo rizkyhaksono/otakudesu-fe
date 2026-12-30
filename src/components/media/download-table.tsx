@@ -39,6 +39,9 @@ export default function DownloadTable({
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer nofollow"
+                    data-umami-event="download-click"
+                    data-umami-event-type={title}
+                    data-umami-event-resolution={group.resolution?.trim() || "unknown"}
                     className="hover:bg-accent border px-2 py-1 text-xs transition-colors"
                   >
                     Link {index + 1}

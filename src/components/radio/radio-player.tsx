@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Loader2, Pause, Play, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { trackOnce } from "@/lib/analytics";
 import { useI18n } from "@/lib/i18n/client";
 
 type Status = "idle" | "loading" | "playing" | "error";
@@ -46,6 +47,7 @@ export default function RadioPlayer({
       setStatus("loading");
     } else {
       setStatus("error");
+      trackOnce(stationName, "radio-error", { station: stationName });
     }
   };
 
@@ -170,7 +172,10 @@ export default function RadioPlayer({
       <audio
         ref={audioRef}
         preload="none"
-        onPlaying={() => setStatus("playing")}
+        onPlaying={() => {
+          setStatus("playing");
+          trackOnce(stationName, "radio-play", { station: stationName, proxy: viaProxy });
+        }}
         onWaiting={() => setStatus("loading")}
         onError={fallback}
         className="hidden"

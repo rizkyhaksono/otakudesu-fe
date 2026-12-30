@@ -6,6 +6,7 @@ import { AlertTriangle, ImageUp, Loader2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n/client";
+import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import type { SceneMatch, SceneSearchResult } from "@/types/api";
 import { kindOf, searchTraceMoe, TraceMoeError } from "@/lib/trace-moe";
@@ -76,10 +77,14 @@ export default function SceneSearch() {
     };
 
     try {
-      setResult(await attempt());
+      const found = await attempt();
+      setResult(found);
       setStatus("done");
+      track("scene-search", { result: found.matches.length ? "found" : "empty" });
     } catch (error) {
-      setErrorKind(error instanceof TraceMoeError ? error.kind : "failed");
+      const kind = error instanceof TraceMoeError ? error.kind : "failed";
+      setErrorKind(kind);
+      track("scene-search", { result: kind });
       setStatus("error");
     }
   };

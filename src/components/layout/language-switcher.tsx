@@ -7,6 +7,7 @@ import { Languages } from "lucide-react";
 import { DEFAULT_LOCALE, LOCALES, LOCALE_NAMES, type Locale } from "@/lib/i18n/dictionaries";
 import { useI18n } from "@/lib/i18n/client";
 import { Button } from "@/components/ui/button";
+import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 /**
@@ -59,7 +60,10 @@ export default function LanguageSwitcher() {
             <Link
               href={hrefFor(option)}
               hrefLang={option}
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setOpen(false);
+                if (option !== locale) track("language-change", { from: locale, to: option });
+              }}
               aria-current={option === locale ? "true" : undefined}
               className={cn(
                 "press block px-3 py-2 text-sm",

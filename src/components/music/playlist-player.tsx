@@ -6,6 +6,7 @@ import Image from "next/image";
 import { ListMusic, Loader2, Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
+import { trackOnce } from "@/lib/analytics";
 
 export type MusicTrack = {
   id: string;
@@ -213,7 +214,10 @@ export default function PlaylistPlayer({
         ref={audioRef}
         src={track.audioUrl}
         preload="none"
-        onPlaying={() => setStatus("playing")}
+        onPlaying={() => {
+          setStatus("playing");
+          trackOnce(track.id, "music-play", { title: track.title, context: track.subtitle });
+        }}
         onPause={() => setStatus((current) => (current === "loading" ? current : "idle"))}
         onWaiting={() => setStatus("loading")}
         onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}

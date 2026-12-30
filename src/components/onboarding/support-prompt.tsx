@@ -79,13 +79,27 @@ export default function SupportPrompt({ onDismiss }: { onDismiss?: () => void })
 
           <div className="mt-5 flex flex-wrap gap-2">
             <Button asChild className="gap-2">
-              <a href={SAWERIA} target="_blank" rel="noopener noreferrer" onClick={dismiss}>
+              <a
+                href={SAWERIA}
+                data-umami-event="donate-click"
+                data-umami-event-place="prompt"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={dismiss}
+              >
                 <Coffee className="size-4" aria-hidden />
                 {t.support.donate}
               </a>
             </Button>
             <Button asChild variant="outline" className="gap-2">
-              <a href={REPOS.frontend} target="_blank" rel="noopener noreferrer" onClick={dismiss}>
+              <a
+                href={REPOS.frontend}
+                data-umami-event="github-star"
+                data-umami-event-place="prompt"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={dismiss}
+              >
                 <Star className="size-4 fill-current" aria-hidden />
                 {t.support.star}
               </a>

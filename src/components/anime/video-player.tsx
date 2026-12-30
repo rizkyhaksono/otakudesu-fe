@@ -13,6 +13,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { trackOnce } from "@/lib/analytics";
 
 export type VideoSource = { url: string; type: "mp4" | "hls" };
 
@@ -230,6 +231,7 @@ export default function VideoPlayer({
         onPlay={() => {
           setPlaying(true);
           poke();
+          trackOnce(storageKey, "anime-play", { episode: title, slug: storageKey, type: source.type });
         }}
         onPause={() => {
           setPlaying(false);
@@ -258,7 +260,9 @@ export default function VideoPlayer({
           if (Math.abs(element.currentTime - lastSaved.current) >= 5) {
             lastSaved.current = element.currentTime;
             // Finished (last 30s) counts as watched: start over next time.
-            writePosition(storageKey, element.duration - element.currentTime < 30 ? 0 : element.currentTime);
+            const finished = element.duration - element.currentTime < 30;
+            writePosition(storageKey, finished ? 0 : element.currentTime);
+            if (finished) trackOnce(storageKey, "anime-finish", { episode: title, slug: storageKey });
           }
         }}
         onProgress={(event) => {

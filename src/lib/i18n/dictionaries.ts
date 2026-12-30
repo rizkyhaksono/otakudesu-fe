@@ -364,6 +364,8 @@ const id = {
       publicApi: "API publik",
       disclaimer:
         "Situs ini adalah indeks dan agregator. Tidak ada media yang disimpan di server ini — semua konten milik pemiliknya masing-masing.",
+      analytics:
+        "Situs ini memakai analitik sendiri dengan ID acak per browser. Sebagian kunjungan direkam (isian formulir disamarkan) untuk memperbaiki situs.",
       license: "Open source, MIT",
     },
     backendDown: {
@@ -777,6 +779,8 @@ const en: Dictionary = {
       publicApi: "Public API",
       disclaimer:
         "This site is an index and aggregator. No media is stored on this server — everything belongs to its respective owners.",
+      analytics:
+        "This site runs its own analytics with a random ID per browser. Some visits are recorded, with form input masked, to improve the site.",
       license: "Open source, MIT",
     },
     backendDown: {
@@ -1183,6 +1187,8 @@ const ja: Dictionary = {
       publicApi: "公開 API",
       disclaimer:
         "本サイトはインデックス／アグリゲーターです。メディアはこのサーバーに保存しておらず、すべての権利は各権利者に帰属します。",
+      analytics:
+        "本サイトは、ブラウザごとのランダムな ID を用いた独自のアクセス解析を行っています。改善のため一部の閲覧を記録し、入力内容は伏せられます。",
       license: "オープンソース / MIT",
     },
     backendDown: {

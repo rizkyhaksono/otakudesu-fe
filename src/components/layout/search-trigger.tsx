@@ -13,6 +13,7 @@ import {
   CommandGroup,
 } from "@/components/ui/command";
 import { useI18n } from "@/lib/i18n/client";
+import { track } from "@/lib/analytics";
 import type { SearchHit } from "@/types/api";
 
 /**
@@ -132,7 +133,10 @@ export default function SearchTrigger() {
                   <CommandItem
                     key={`${hit.kind}-${hit.href}`}
                     value={`${hit.kind} ${hit.title}`}
-                    onSelect={() => go(hit.href)}
+                    onSelect={() => {
+                      track("search-select", { query: trimmedQuery, kind: hit.kind, title: hit.title });
+                      go(hit.href);
+                    }}
                     className="gap-2"
                   >
                     <span className="text-muted-foreground w-14 shrink-0 font-mono text-[0.65rem] uppercase">

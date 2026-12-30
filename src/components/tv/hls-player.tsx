@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { trackOnce } from "@/lib/analytics";
 
 type Stream = {
   quality: string | null;
@@ -122,6 +123,10 @@ export default function HlsPlayer({
     };
   }, [stream, viaProxy, apiBase]);
 
+  useEffect(() => {
+    if (status === "error") trackOnce(channelName, "tv-error", { channel: channelName });
+  }, [status, channelName]);
+
   if (!stream) {
     return (
       <div className="text-muted-foreground border p-10 text-center text-sm">
@@ -139,6 +144,7 @@ export default function HlsPlayer({
           playsInline
           autoPlay
           muted
+          onPlaying={() => trackOnce(channelName, "tv-play", { channel: channelName, proxy: viaProxy })}
           className="size-full"
           aria-label={`Siaran langsung ${channelName}`}
         />

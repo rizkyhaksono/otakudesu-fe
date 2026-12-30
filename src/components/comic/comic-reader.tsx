@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { trackOnce } from "@/lib/analytics";
 
 type Mode = "strip" | "paged";
 type Width = "fit" | "full" | "narrow";
@@ -105,6 +106,15 @@ export default function ComicReader({ slug, chapter }: { slug: string; chapter: 
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [mode]);
+
+  const finished = mode === "strip" ? progress >= 90 : page === total - 1;
+  useEffect(() => {
+    if (!finished) return;
+    trackOnce(`${slug}/${chapter.chapter_number}`, "comic-finish", {
+      comic: chapter.comic.title,
+      chapter: chapter.chapter_number,
+    });
+  }, [finished, slug, chapter]);
 
   const goNextPage = useCallback(() => setPage((value) => Math.min(total - 1, value + 1)), [total]);
   const goPrevPage = useCallback(() => setPage((value) => Math.max(0, value - 1)), []);

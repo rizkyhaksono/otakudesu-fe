@@ -102,6 +102,7 @@ export default function SiteFooter() {
           <p>
             {t.pages.footer.disclaimer}
           </p>
+          <p className="mt-2">{t.pages.footer.analytics}</p>
           <p className="mt-2">
             © {new Date().getFullYear()} {SITE.name} · {t.pages.footer.license}
           </p>

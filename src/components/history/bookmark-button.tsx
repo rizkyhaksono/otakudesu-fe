@@ -5,12 +5,14 @@ import { toast } from "sonner";
 import { isBookmarked, toggleBookmark, type BookmarkEntry } from "@/lib/storage";
 import { useStoredValue } from "@/hooks/use-storage";
 import { Button } from "@/components/ui/button";
+import { track } from "@/lib/analytics";
 
 export default function BookmarkButton(entry: Omit<BookmarkEntry, "at">) {
   const [saved, mounted] = useStoredValue<boolean>(() => isBookmarked(entry.id), false);
 
   const onClick = () => {
     const next = toggleBookmark(entry);
+    track(next ? "bookmark-add" : "bookmark-remove", { kind: entry.kind, title: entry.title });
     toast(next ? "Ditambahkan ke bookmark" : "Dihapus dari bookmark");
   };
 

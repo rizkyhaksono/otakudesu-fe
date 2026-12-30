@@ -5,6 +5,7 @@ import { AlertTriangle, ExternalLink, Loader2, MonitorPlay } from "lucide-react"
 import type { EpisodeMirror } from "@/types/api";
 import type { MuseMatch, SourceMirror } from "@/services/anime";
 import { Button } from "@/components/ui/button";
+import { track, trackOnce } from "@/lib/analytics";
 import VideoPlayer, { type VideoSource } from "@/components/anime/video-player";
 
 type Status = "idle" | "loading" | "ready" | "error";
@@ -162,20 +163,25 @@ export default function EpisodePlayer({
       }
 
       setSource(null);
+      trackOnce(storageKey, "anime-unavailable", { episode: title, slug: storageKey });
       setBlocked(lastBlocked);
       setStatus(lastBlocked ? "ready" : "error");
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- applyExtra only touches setters and refs
-    [mirrors],
+    [mirrors, storageKey, title],
   );
 
   // A manual pick retries that server even if it was tried before.
   const pick = (mirror: EpisodeMirror) => {
+    track("anime-server-pick", { slug: storageKey, quality: mirror.quality, server: "main" });
     tried.current.delete(mirror.content);
     void play(mirror);
   };
 
-  const onVideoError = useCallback(() => void play(null), [play]);
+  const onVideoError = useCallback(() => {
+    track("anime-server-error", { slug: storageKey });
+    void play(null);
+  }, [play, storageKey]);
 
   // The page found nothing playable among its first few servers: keep
   // searching the rest in the browser instead of showing an empty frame.
@@ -208,6 +214,8 @@ export default function EpisodePlayer({
             allowFullScreen
             loading="lazy"
             referrerPolicy="no-referrer"
+            // Playback inside another site's frame is invisible to us; loading is the closest signal.
+            onLoad={() => trackOnce(storageKey, "anime-embed", { episode: title, slug: storageKey })}
           />
         ) : null}
 
@@ -264,6 +272,7 @@ export default function EpisodePlayer({
               variant={source?.kind === "iframe" && source.url === muse.url ? "default" : "outline"}
               className="press h-7 font-mono text-xs"
               onClick={() => {
+                track("anime-official-playlist", { slug: storageKey });
                 setSelected(null);
                 setBlocked(null);
                 setSource({ kind: "iframe", url: muse.url });
@@ -314,6 +323,11 @@ export default function EpisodePlayer({
                     size="sm"
                     variant={selected === extraKey(extra) ? "default" : "outline"}
                     onClick={() => {
+                      track("anime-server-pick", {
+                        slug: storageKey,
+                        quality: extra.quality,
+                        server: "backup",
+                      });
                       run.current++;
                       applyExtra(extra);
                     }}

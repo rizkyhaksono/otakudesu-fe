@@ -34,6 +34,8 @@ export default function SupportTopBanner() {
     >
       <a
         href={SAWERIA}
+        data-umami-event="donate-click"
+        data-umami-event-place="banner"
         target="_blank"
         rel="noopener noreferrer"
         className="press group relative flex h-10 items-center hover:opacity-95 sm:h-9"

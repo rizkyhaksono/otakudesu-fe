@@ -41,6 +41,8 @@ export default function WatchOptions({ detail, t }: { detail: MovieDetail; t: Di
           <a
             href={detail.trailer}
             target="_blank"
+            data-umami-event="movie-trailer"
+            data-umami-event-title={detail.title ?? ""}
             rel="noopener noreferrer"
             className="text-muted-foreground hover:text-primary mt-2 inline-block font-mono text-xs uppercase"
           >
@@ -72,6 +74,8 @@ export default function WatchOptions({ detail, t }: { detail: MovieDetail; t: Di
               <a
                 href={link}
                 target="_blank"
+                data-umami-event="movie-watch"
+                data-umami-event-title={detail.title ?? ""}
                 rel="noopener noreferrer"
                 className="press bg-foreground text-background hover:bg-primary hover:text-primary-foreground mt-3 inline-flex min-h-11 items-center gap-2 px-5 py-2.5 text-sm font-semibold"
               >

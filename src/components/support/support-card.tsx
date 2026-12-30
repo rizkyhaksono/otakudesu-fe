@@ -31,6 +31,8 @@ export default async function SupportCard({ params }: { params: Promise<{ locale
         <div className="mt-4 grid gap-px bg-border [&>*]:bg-background">
           <a
             href={SAWERIA}
+            data-umami-event="donate-click"
+            data-umami-event-place="card"
             target="_blank"
             rel="noopener noreferrer"
             className="press bg-primary! text-primary-foreground hover:opacity-90 flex items-center gap-2 px-3 py-2.5 text-sm font-semibold"
@@ -41,6 +43,8 @@ export default async function SupportCard({ params }: { params: Promise<{ locale
 
           <a
             href={REPOS.frontend}
+            data-umami-event="github-star"
+            data-umami-event-place="card"
             target="_blank"
             rel="noopener noreferrer"
             className="press hover:bg-accent flex items-center gap-2 px-3 py-2.5 text-sm font-medium"
