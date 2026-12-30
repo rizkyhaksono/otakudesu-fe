@@ -32,14 +32,19 @@ SITE_URL="${NEXT_PUBLIC_SITE_URL:-https://otakudesu.natee.my.id}"
 UMAMI_ID="${NEXT_PUBLIC_UMAMI_WEBSITE_ID:-2b12149b-80dc-4fba-8b8e-16fd76347056}"
 ARCHIVE="/tmp/otakudesu-images-$$.tar.gz"
 
-# One login shared by every ssh and scp call: sshpass sometimes loses the password while a
-# build keeps the Mac busy, and repeated failures get this IP banned.
-SSH_OPTS=(-o StrictHostKeyChecking=accept-new -o ControlMaster=auto -o ControlPersist=30m
-  -o "ControlPath=/tmp/otakudesu-ssh-$$" -o ServerAliveInterval=30)
-trap 'ssh "${SSH_OPTS[@]}" -O exit "${VPS_USER}@${VPS_HOST}" 2>/dev/null || true' EXIT
+# SSH_ASKPASS hands ssh the password directly. sshpass types it into a fake terminal and
+# sometimes lost it, and repeated failures get this IP banned; hence one shared login too.
+SSH_OPTS=(-o StrictHostKeyChecking=accept-new -o NumberOfPasswordPrompts=1
+  -o ControlMaster=auto -o ControlPersist=30m -o "ControlPath=/tmp/otakudesu-ssh-$$"
+  -o ServerAliveInterval=30)
+ASKPASS="$(mktemp)"
+printf '#!/bin/sh\nprintf "%%s\\n" "$VPS_PASS"\n' > "$ASKPASS"
+chmod 700 "$ASKPASS"
+export VPS_PASS SSH_ASKPASS="$ASKPASS" SSH_ASKPASS_REQUIRE=force
+trap 'ssh "${SSH_OPTS[@]}" -O exit "${VPS_USER}@${VPS_HOST}" 2>/dev/null || true; rm -f "$ASKPASS"' EXIT
 
 ssh_cmd() {
-  SSHPASS="$VPS_PASS" sshpass -e ssh "${SSH_OPTS[@]}" "${VPS_USER}@${VPS_HOST}" "$@"
+  ssh "${SSH_OPTS[@]}" "${VPS_USER}@${VPS_HOST}" "$@"
 }
 
 # Upload one image, update its service and wait until the URL answers.
@@ -50,7 +55,7 @@ release() {
   docker save "$image" | gzip > "$ARCHIVE"
 
   echo "==> Uploading archive ($(du -h "$ARCHIVE" | cut -f1))..."
-  SSHPASS="$VPS_PASS" sshpass -e scp "${SSH_OPTS[@]}" "$ARCHIVE" "${VPS_USER}@${VPS_HOST}:/tmp/otakudesu-images.tar.gz"
+  scp "${SSH_OPTS[@]}" "$ARCHIVE" "${VPS_USER}@${VPS_HOST}:/tmp/otakudesu-images.tar.gz"
   rm -f "$ARCHIVE"
 
   echo "==> Updating ${service} -> ${image}..."

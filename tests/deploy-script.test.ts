@@ -18,8 +18,9 @@ const stubs = {
   curl: `${record}\nexit 0`,
   sleep: "exit 0",
   gunzip: "exit 0",
-  // `sshpass -e ssh … <command>` runs the remote command here, against the same stubs.
-  sshpass: `[[ "$2" == scp ]] && exit 0\nexec bash -c "\${@: -1}"`,
+  scp: "exit 0",
+  // `ssh … <command>` runs the remote command here, against the same stubs.
+  ssh: `[[ "$*" == *"-O exit"* ]] && exit 0\nexec bash -c "\${@: -1}"`,
 };
 for (const [name, body] of Object.entries(stubs)) {
   writeFileSync(join(root, "bin", name), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
