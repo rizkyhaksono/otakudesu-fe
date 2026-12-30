@@ -28,6 +28,8 @@ BE_TAG="${BE_IMAGE_TAG:-otakudesu-be:${RELEASE_TAG}}"
 FE_TAG="${FE_IMAGE_TAG:-otakudesu-fe:${RELEASE_TAG}}"
 API_BUILD_URL="${API_BUILD_URL:-https://api.otakudesu.natee.my.id}"
 SITE_URL="${NEXT_PUBLIC_SITE_URL:-https://otakudesu.natee.my.id}"
+# Public: the id is in every page the site serves.
+UMAMI_ID="${NEXT_PUBLIC_UMAMI_WEBSITE_ID:-2b12149b-80dc-4fba-8b8e-16fd76347056}"
 ARCHIVE="/tmp/otakudesu-images-$$.tar.gz"
 
 ssh_cmd() {
@@ -76,7 +78,7 @@ echo "==> Building frontend (${PLATFORM}, API_BASE_URL=$API_BUILD_URL)..."
 docker build --platform "${PLATFORM}" --no-cache-filter builder \
   --build-arg "API_BASE_URL=${API_BUILD_URL}" \
   --build-arg "NEXT_PUBLIC_SITE_URL=${SITE_URL}" \
-  --build-arg "NEXT_PUBLIC_UMAMI_WEBSITE_ID=${NEXT_PUBLIC_UMAMI_WEBSITE_ID:-}" \
+  --build-arg "NEXT_PUBLIC_UMAMI_WEBSITE_ID=${UMAMI_ID}" \
   -t "${FE_TAG}" \
   "${ROOT}/otakudesu-fe"
 release otakudesu_fe "${FE_TAG}" "${SITE_URL}/"
