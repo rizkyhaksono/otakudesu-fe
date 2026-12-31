@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { trackOnce } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 export type PromoSlide = {
@@ -18,16 +19,19 @@ const INTERVAL_MS = 3000;
 /** Auto-advancing banner (3 s), paused while hovered or focused, and for reduced motion. */
 export default function PromoSlider({
   slides,
+  slot,
   intro,
   cta,
 }: {
   slides: PromoSlide[];
+  slot: string;
   intro: string;
   cta: string;
 }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchX = useRef<number | null>(null);
+  const section = useRef<HTMLElement>(null);
   const go = (step: number) => setIndex((i) => (i + step + slides.length) % slides.length);
 
   useEffect(() => {
@@ -37,8 +41,23 @@ export default function PromoSlider({
     return () => window.clearInterval(timer);
   }, [paused, slides.length]);
 
+  // Seen = at least half of the banner on screen; clicks alone give no click rate.
+  const product = slides[index]?.name;
+  useEffect(() => {
+    if (!section.current || !product) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) trackOnce(`${slot}/${product}`, "promo-view", { product, slot });
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(section.current);
+    return () => observer.disconnect();
+  }, [product, slot]);
+
   return (
     <section
+      ref={section}
       aria-roledescription="carousel"
       aria-label={intro}
       className="flex border bg-card"
@@ -74,6 +93,7 @@ export default function PromoSlider({
               tabIndex={i === index ? 0 : -1}
               data-umami-event="promo-click"
               data-umami-event-product={slide.name}
+              data-umami-event-slot={slot}
               className="group flex w-full shrink-0 items-stretch"
             >
               <div className="relative aspect-video w-24 shrink-0 overflow-hidden border-r bg-muted sm:w-56">

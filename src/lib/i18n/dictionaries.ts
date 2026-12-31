@@ -361,7 +361,7 @@ const id = {
       other: "Lainnya",
       project: "Proyek",
       sourceCode: "Kode sumber",
-      publicApi: "API publik",
+      backendCode: "Kode backend",
       disclaimer:
         "Situs ini adalah indeks dan agregator. Tidak ada media yang disimpan di server ini — semua konten milik pemiliknya masing-masing.",
       analytics:
@@ -776,7 +776,7 @@ const en: Dictionary = {
       other: "More",
       project: "Project",
       sourceCode: "Source code",
-      publicApi: "Public API",
+      backendCode: "Backend code",
       disclaimer:
         "This site is an index and aggregator. No media is stored on this server — everything belongs to its respective owners.",
       analytics:
@@ -1184,7 +1184,7 @@ const ja: Dictionary = {
       other: "その他",
       project: "プロジェクト",
       sourceCode: "ソースコード",
-      publicApi: "公開 API",
+      backendCode: "バックエンドのコード",
       disclaimer:
         "本サイトはインデックス／アグリゲーターです。メディアはこのサーバーに保存しておらず、すべての権利は各権利者に帰属します。",
       analytics:

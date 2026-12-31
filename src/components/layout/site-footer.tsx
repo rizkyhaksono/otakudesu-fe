@@ -88,7 +88,7 @@ export default function SiteFooter() {
                   rel="noopener noreferrer"
                   target="_blank"
                 >
-                  {t.pages.footer.publicApi}
+                  {t.pages.footer.backendCode}
                 </a>
               </li>
               <li>

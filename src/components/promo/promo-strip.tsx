@@ -24,6 +24,7 @@ export default async function PromoStrip({
   return (
     <div className={className}>
       <PromoSlider
+        slot={slot}
         intro={t.promo.intro}
         cta={t.promo.cta}
         slides={PRODUCTS.map((p) => ({
