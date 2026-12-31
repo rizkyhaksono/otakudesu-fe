@@ -14,7 +14,7 @@ writeFileSync(join(root, "deploy/vps.env"), "VPS_HOST=vps.invalid\nVPS_USER=u\nV
 
 const record = `call="$(basename "$0") $*"; echo "$call" >> "$LOG"; [[ -n "$FAIL_ON" && "$call" == *"$FAIL_ON"* ]] && exit 1`;
 const stubs = {
-  docker: `${record}\n[[ "$*" == *"ContainerSpec.Image"* ]] && printf 'be:old\\nfe:old\\n'\n[[ "$*" == "service ls" ]] && echo otakudesu\nexit 0`,
+  docker: `${record}\n[[ "$*" == *"ContainerSpec.Image"* ]] && printf 'be:old\\nfe:old\\n'\n[[ "$*" == *"ContainerSpec.Env"* ]] && echo INTERNAL_API_TOKEN=t\n[[ "$*" == "service ls" ]] && echo otakudesu\nexit 0`,
   curl: `${record}\nexit 0`,
   sleep: "exit 0",
   gunzip: "exit 0",

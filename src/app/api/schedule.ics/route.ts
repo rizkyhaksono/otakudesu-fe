@@ -1,4 +1,4 @@
-import { apiBaseUrl } from "@/lib/api";
+import { apiBaseUrl, internalHeaders } from "@/lib/api";
 
 /**
  * Same-origin proxy for the backend's calendar feed.
@@ -21,6 +21,7 @@ export async function GET() {
   let upstream: Response;
   try {
     upstream = await fetch(`${apiBaseUrl()}/api/v1/anime/schedule.ics`, {
+      headers: internalHeaders,
       next: { revalidate: 21_600 },
     });
   } catch {

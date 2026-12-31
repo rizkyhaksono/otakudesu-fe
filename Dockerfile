@@ -20,7 +20,9 @@ ARG NEXT_PUBLIC_UMAMI_WEBSITE_ID=
 ENV API_BASE_URL=$API_BASE_URL NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_PUBLIC_ENABLE_MOVIE=$NEXT_PUBLIC_ENABLE_MOVIE \
     NEXT_PUBLIC_UMAMI_WEBSITE_ID=$NEXT_PUBLIC_UMAMI_WEBSITE_ID
-RUN bun run build
+# A build secret, unlike an ARG, is not stored in the image.
+RUN --mount=type=secret,id=internal_api_token \
+    INTERNAL_API_TOKEN="$(cat /run/secrets/internal_api_token 2>/dev/null || true)" bun run build
 
 FROM node:24-alpine AS runner
 WORKDIR /app

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { apiBaseUrl } from "@/lib/api";
+import { apiBaseUrl, internalHeaders } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +14,7 @@ export async function GET(request: Request) {
 
   const upstream = await fetch(
     `${apiBaseUrl()}/api/v1/anime/identify?url=${encodeURIComponent(url)}`,
-    { cache: "no-store", signal: AbortSignal.timeout(25_000) },
+    { headers: internalHeaders, cache: "no-store", signal: AbortSignal.timeout(25_000) },
   );
   const body = await upstream.text();
   return new NextResponse(body, {
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   const upstream = await fetch(`${apiBaseUrl()}/api/v1/anime/identify`, {
     method: "POST",
     body: bytes,
-    headers: { "Content-Type": contentType },
+    headers: { ...internalHeaders, "Content-Type": contentType },
     cache: "no-store",
     signal: AbortSignal.timeout(25_000),
   });

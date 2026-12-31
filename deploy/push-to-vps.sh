@@ -79,6 +79,11 @@ REMOTE
 # Read before anything changes; also fails early when the VPS is unreachable.
 OLD_IMAGES="$(ssh_cmd "docker service inspect otakudesu_be otakudesu_fe --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}'" | tr '\n' ' ')"
 
+# The API answers only callers with this token, and the frontend build reads the live API.
+INTERNAL_API_TOKEN="$(ssh_cmd "docker service inspect otakudesu_fe --format '{{range .Spec.TaskTemplate.ContainerSpec.Env}}{{println .}}{{end}}'" | sed -n 's/^INTERNAL_API_TOKEN=//p')"
+[[ -n "$INTERNAL_API_TOKEN" ]] || { echo "otakudesu_fe has no INTERNAL_API_TOKEN" >&2; exit 1; }
+export INTERNAL_API_TOKEN
+
 PLATFORM="${DOCKER_PLATFORM:-linux/amd64}"
 echo "==> Building backend (${PLATFORM})..."
 docker build --platform "${PLATFORM}" -t "${BE_TAG}" "${ROOT}/otakudesu-be"
@@ -87,6 +92,7 @@ release otakudesu_be "${BE_TAG}" "${API_BUILD_URL}/api/health"
 # The build stage reads the live API, which Docker's cache cannot see, so never reuse it.
 echo "==> Building frontend (${PLATFORM}, API_BASE_URL=$API_BUILD_URL)..."
 docker build --platform "${PLATFORM}" --no-cache-filter builder \
+  --secret "id=internal_api_token,env=INTERNAL_API_TOKEN" \
   --build-arg "API_BASE_URL=${API_BUILD_URL}" \
   --build-arg "NEXT_PUBLIC_SITE_URL=${SITE_URL}" \
   --build-arg "NEXT_PUBLIC_UMAMI_WEBSITE_ID=${UMAMI_ID}" \
