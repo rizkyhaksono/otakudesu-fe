@@ -5,7 +5,8 @@ import PromoSlider from "@/components/promo/promo-slider";
 // Previews are screenshots of each site's landing page, in public/promo/.
 const PRODUCTS = [
   { key: "zenhosta", name: "AI Zenhosta", host: "ai.zenhosta.com", href: "https://ai.zenhosta.com/", image: "/promo/ai-zenhosta.jpg" },
-  { key: "cepatselesai", name: "Cepat Selesai", host: "cepatselesai.com", href: "https://cepatselesai.com/", image: "/promo/cepatselesai.jpg" },
+  // Hidden until the product is ready; uncomment to show it again.
+  // { key: "cepatselesai", name: "Cepat Selesai", host: "cepatselesai.com", href: "https://cepatselesai.com/", image: "/promo/cepatselesai.jpg" },
 ] as const;
 
 /** Banner slider under every player and on the home page: the owner's own products. */
